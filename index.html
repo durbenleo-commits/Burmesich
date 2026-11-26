@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burmesisch in 30 Tagen</title>
+<meta name="description" content="Persönlicher 30-Tage-Fahrplan Burmesisch für absolute Anfänger, 20 Minuten pro Tag.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f4ee; --surface:#ffffff; --ink:#1d1b18; --muted:#6b655c; --line:#e4ded3;
+  --accent:#b4471f; --accent-soft:#f6e3d9; --trainer:#1f6f5c; --trainer-soft:#dcefe8;
+  --done:#8a8378; --shadow:0 1px 2px rgba(0,0,0,.05);
+  --my:"Noto Sans Myanmar","Myanmar Text","Padauk","Myanmar MN",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161513; --surface:#201e1b; --ink:#ece7df; --muted:#a39c90; --line:#34312c;
+    --accent:#e57a50; --accent-soft:#3a2419; --trainer:#5fc4a6; --trainer-soft:#163029;
+    --done:#7d776d; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161513; --surface:#201e1b; --ink:#ece7df; --muted:#a39c90; --line:#34312c;
+  --accent:#e57a50; --accent-soft:#3a2419; --trainer:#5fc4a6; --trainer-soft:#163029;
+  --done:#7d776d; --shadow:none;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+h1 .my{font-family:var(--my);font-weight:600;color:var(--accent)}
+h2{font-size:22px;margin:40px 0 12px}
+h3{font-size:17px;margin:0}
+p{margin:0 0 12px}
+.lead{color:var(--muted);font-size:18px;max-width:60ch}
+.my{font-family:var(--my);line-height:1.9}
+a{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.honest{border-left:4px solid var(--accent)}
+.honest ul{margin:8px 0 0;padding-left:20px}
+.settings{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
+.settings label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+input[type=date],input[type=time]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.btn{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px}
+.btn[aria-pressed=true]{background:var(--trainer);border-color:var(--trainer);color:#fff}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.week{margin-top:36px}
+.week h2{margin:0 0 4px}
+.week .sub{color:var(--muted);margin-bottom:14px}
+.day{margin-bottom:12px}
+.day.trainer{border:2px solid var(--trainer)}
+.day header{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.num{flex:none;width:44px;height:44px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700}
+.trainer .num{background:var(--trainer);color:#fff}
+.dhead{flex:1;min-width:200px}
+.meta{font-size:13px;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--trainer);color:#fff;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.check{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer;user-select:none}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.day.is-done{opacity:.6}
+.day.is-done h3{text-decoration:line-through;text-decoration-color:var(--done)}
+.goal{margin:10px 0 6px;font-weight:600}
+.steps{margin:0;padding-left:20px}
+.steps li{margin:2px 0}
+.steps .t{display:inline-block;min-width:52px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+table.vocab{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:15px}
+table.vocab td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}
+table.vocab td:first-child{font-family:var(--my);font-size:19px;white-space:nowrap;line-height:1.6}
+table.vocab td:nth-child(2){color:var(--muted);font-style:italic}
+.prompt{margin-top:12px;border:1px dashed var(--trainer);border-radius:10px;padding:12px;background:var(--trainer-soft)}
+.prompt .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:var(--trainer);font-size:14px}
+.prompt pre{white-space:pre-wrap;word-wrap:break-word;margin:0;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);font-family:ui-monospace,Consolas,monospace,var(--my)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.alpha{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
+.alpha div{border:1px solid var(--line);border-radius:8px;text-align:center;padding:4px 2px;background:var(--bg)}
+.alpha b{display:block;font-family:var(--my);font-size:24px;font-weight:400;line-height:1.7}
+.alpha small{color:var(--muted)}
+footer{margin-top:48px;color:var(--muted);font-size:14px}
+.hidden{display:none}
+@media print{
+  .settings,.btn,.check,.filter{display:none!important}
+  body{background:#fff}
+  .day{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Burmesisch in 30 Tagen <span class="my">မင်္ဂလာပါ</span></h1>
+  <p class="lead">Mein persönlicher Fahrplan von Null an. 20 Minuten pro Tag, je nach Dienst morgens oder abends. Grün markierte Tage sind Trainer-Tage: Da übe ich direkt mit Claude, mit fertigem Prompt zum Kopieren.</p>
+</header>
+
+<section class="card honest" style="margin-top:24px">
+  <h3>Ehrlich vorweg: Was 30 × 20 Minuten bringen</h3>
+  <p style="margin-top:8px">Das sind zusammen etwa 10 Stunden. Burmesisch gehört für Deutschsprachige zu den schweren Sprachen (eigene Schrift, Töne, ganz andere Grammatik). Realistisch nach 30 Tagen:</p>
+  <ul>
+    <li>Du erkennst die wichtigsten Buchstaben und Vokalzeichen und kannst einfache Wörter langsam entziffern. Flüssig lesen kannst du noch nicht.</li>
+    <li>Du beherrschst rund 80 bis 100 Wörter und feste Sätze: begrüßen, vorstellen, danken, Zahlen bis 100, bestellen, nach Preis und Ort fragen, „Ich verstehe nicht“ sagen.</li>
+    <li>Du verstehst die Grundidee der Töne, triffst sie aber noch nicht sicher. Das braucht Monate und echtes Zuhören.</li>
+    <li>Ein freies Gespräch ist in 30 Tagen nicht drin. Wer etwas anderes verspricht, lügt.</li>
+  </ul>
+  <p style="margin-top:10px">Lernstil: Du hast „visuell / auditiv / lesend“ offen gelassen, deshalb ist der Plan gemischt. Jeder Tag hat etwas zum Sehen (Schrift, Karteikarten), zum Hören und Nachsprechen und zum Lesen.</p>
+  <p>Wichtige Grenze der Trainer-Tage: Claude kann dich nicht hören und deine Töne nicht beurteilen. Mit Claude übst du Schrift, Wörter, Satzbau und Rollenspiele schriftlich. Die Aussprache übst du mit Audio von Muttersprachlern (z. B. <a href="https://forvo.com/languages/my/" target="_blank" rel="noopener">Forvo</a>) und YouTube.</p>
+</section>
+
+<h2>Einstellungen</h2>
+<div class="card">
+  <div class="settings">
+    <label>Starttag (Tag 1)<input type="date" id="start"></label>
+    <label>Feste Morgenzeit<input type="time" id="tMorning" value="07:00"></label>
+    <label>Abend-Alternative<input type="time" id="tEvening" value="20:30"></label>
+    <button class="btn filter" id="onlyTrainer" aria-pressed="false">Nur Trainer-Tage zeigen</button>
+    <button class="btn filter" id="toggleTheme" type="button">Hell/Dunkel</button>
+  </div>
+  <div class="meta" style="margin-top:10px">Faustregel Schichtdienst: Frühdienst → Abendtermin. Spätdienst → Morgentermin. Nachtdienst → direkt nach dem Aufstehen. Wichtig ist, dass die 20 Minuten jeden Tag stattfinden, nicht wann. Deine Häkchen und Zeiten werden nur in diesem Browser gespeichert.</div>
+  <div class="meta" style="margin-top:12px"><span id="doneCount">0</span> von 30 Tagen erledigt</div>
+  <div class="progress"><span id="bar"></span></div>
+  <div class="legend"><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>Selbstlern-Tag</span><span><i style="background:var(--trainer)"></i>Trainer-Tag mit Claude</span></div>
+</div>
+
+<h2>Werkzeuge (alle kostenlos)</h2>
+<div class="grid">
+  <div class="card"><h3>Karteikarten</h3><p class="meta">Anki (PC, kostenlos) oder Papierkarten. Vorderseite Schrift, Rückseite Umschrift und Deutsch. Jeden Tag die ersten 5 Minuten.</p></div>
+  <div class="card"><h3>Hören</h3><p class="meta">Forvo für einzelne Wörter von Muttersprachlern. YouTube-Suche: „Burmese alphabet pronunciation“, „Burmese tones lesson“, „learn Burmese greetings“.</p></div>
+  <div class="card"><h3>Schreiben am PC</h3><p class="meta">Windows: Einstellungen → Zeit und Sprache → Sprache hinzufügen → Burmesisch. Dann kannst du Schrift tippen. Am Anfang lieber mit der Hand schreiben, das prägt sich besser ein.</p></div>
+</div>
+
+<h2>Die Grundschrift auf einen Blick</h2>
+<div class="card">
+  <p class="meta">33 Konsonanten, hier die 26 wichtigen. Du lernst sie in Gruppen an Tag 2, 6, 8, 11 und 15. Jeder Konsonant hat von sich aus ein kurzes „a“.</p>
+  <div class="alpha" id="alpha"></div>
+</div>
+
+<div id="plan"></div>
+
+<footer>
+  <p>Umschrift: Burmesisch hat keine einheitliche lateinische Umschrift. Die hier verwendete ist vereinfacht und an deutscher Aussprache orientiert, darum lohnt es sich, die Schrift früh zu lernen. „ʔ“ steht für einen kurzen Stopp am Silbenende.</p>
+  <p>Erstellt mit Claude. Fehler gefunden? Gern im Repo korrigieren.</p>
+</footer>
+</div>
+
+<script>
+const ALPHA = [
+ ["က","ka"],["ခ","kha"],["ဂ","ga"],["င","nga"],
+ ["စ","sa"],["ဆ","hsa"],["ဇ","za"],["ည","nya"],
+ ["တ","ta"],["ထ","hta"],["ဒ","da"],["န","na"],
+ ["ပ","pa"],["ဖ","pha"],["ဗ","ba"],["ဘ","ba"],["မ","ma"],
+ ["ယ","ya"],["ရ","ya"],["လ","la"],["ဝ","wa"],["သ","tha"],["ဟ","ha"],["အ","a"],
+ ["ဃ","ga (selten)"],["ဓ","da (selten)"]
+];
+
+const TRAINER_RULES = `Regeln für dich als Trainer:
+- Schreib Burmesisch immer dreifach: Schrift – Umschrift – Deutsch.
+- Stell mir immer nur EINE Aufgabe, warte auf meine Antwort, korrigiere sie kurz und freundlich, dann die nächste.
+- Werde schwerer, wenn ich 3× richtig liege, leichter, wenn ich 2× falsch liege.
+- Nach ca. 15 Minuten (oder wenn ich "Ende" schreibe): Zusammenfassung mit meinen Fehlern und 5 Wörtern, die ich morgen wiederholen soll.`;
+
+const WEEKS = [
+ {n:1,title:"Woche 1: Klang und erste Zeichen",sub:"Begrüßen, danken, Ja/Nein. Die ersten Konsonanten und Vokalzeichen."},
+ {n:2,title:"Woche 2: Mich vorstellen und zählen",sub:"Name, Fragen, Zahlen 0 bis 100. Weitere Konsonanten."},
+ {n:3,title:"Woche 3: Alltag und Satzbau",sub:"Restliche Grundbuchstaben, Endsilben, Essen und Trinken, einfache Sätze."},
+ {n:4,title:"Woche 4: Durchkommen und festigen",sub:"Nicht-Verstehen, Einkaufen, Zeit, Familie. Große Wiederholung und Abschluss."}
+];
+
+const DAYS = [
+// ---------- Woche 1 ----------
+{d:1,w:1,title:"Start: Wie Burmesisch klingt",
+ goal:"Du weißt, was Töne sind, und kannst „Hallo“ sagen und schreiben.",
+ steps:[["5 Min","Lesen: Burmesisch ist eine Tonsprache. Dieselbe Silbe bedeutet je nach Tonhöhe etwas anderes. Es gibt drei Töne (tief-lang, hoch-fallend, knarrend-kurz) plus kurze, abgestoppte Silben."],
+        ["10 Min","Hören und nachsprechen: „mingalaba“ auf Forvo oder YouTube 10× anhören, laut mitsprechen."],
+        ["5 Min","Visuell: မင်္ဂလာပါ dreimal mit der Hand abschreiben, erste Karteikarte anlegen."]],
+ vocab:[["မင်္ဂလာပါ","mingalaba","Hallo (für jede Tageszeit)"]]},
+{d:2,w:1,title:"Erste Konsonanten: die k-Reihe",
+ goal:"Du erkennst က ခ ဂ င und sagst „Danke“.",
+ steps:[["5 Min","Wiederholen: mingalaba sagen und schreiben."],
+        ["10 Min","Visuell: က ka, ခ kha (behaucht), ဂ ga, င nga. Jeden Buchstaben 5× schreiben und dabei laut sprechen. Achtung: ng am Wortanfang wie in „singen“."],
+        ["5 Min","Hören: „kyei zu tin ba de“ anhören und nachsprechen. Karteikarten anlegen."]],
+ vocab:[["ကျေးဇူးတင်ပါတယ်","kyei zu tin ba de","Danke"],["ငါး","nga","fünf / Fisch"]]},
+{d:3,w:1,trainer:true,title:"Trainer: Erste Zeichen und Begrüßung",
+ goal:"Du liest die k-Reihe sicher und kennst Hallo und Danke ohne Spickzettel.",
+ steps:[["2 Min","Karteikarten kurz durchsehen."],["15 Min","Übung mit Claude (Prompt unten kopieren)."],["3 Min","Fehler aus der Zusammenfassung auf Karteikarten übertragen."]],
+ prompt:`Du bist mein Burmesisch-Trainer. Ich bin absoluter Anfänger, Tag 3 von 30 meines Plans.
+Bisher gelernt: die Konsonanten က ခ ဂ င, die Wörter မင်္ဂလာပါ (mingalaba, Hallo), ကျေးဇူးတင်ပါတယ် (kyei zu tin ba de, Danke), ငါး (nga, fünf/Fisch), und dass Burmesisch Töne hat.
+
+Aufgabe heute (ca. 15 Minuten):
+1. Zeig mir einzeln die 4 Konsonanten in gemischter Reihenfolge, ich schreibe die Umschrift.
+2. Dann umgekehrt: du nennst die Umschrift, ich beschreibe/zeichne in Worten, welcher Buchstabe es ist (oder tippe ihn).
+3. Dann Mini-Szene: Du begrüßt mich auf Burmesisch, ich antworte, du gibst mir etwas, ich bedanke mich.
+4. Erklär mir zum Schluss in 3 Sätzen, warum Töne wichtig sind, mit einem echten Wortbeispiel.
+
+${TRAINER_RULES}`},
+{d:4,w:1,title:"Vokalzeichen, Teil 1",
+ goal:"Du verstehst, dass Vokale als Zeichen um den Konsonanten stehen, und liest ကာ ကိ ကီ ကု ကူ.",
+ steps:[["5 Min","Wiederholen: k-Reihe und Karteikarten."],
+        ["10 Min","Visuell: ာ (aa), ိ (i, kurz), ီ (i, lang), ု (u, kurz), ူ (u, lang). Kombiniere jedes Zeichen mit က, ခ, ဂ, င und lies laut."],
+        ["5 Min","Hören: Ja und Nein nachsprechen. Karteikarten."]],
+ vocab:[["ဟုတ်ကဲ့","hoʔ ke","ja (höflich)"],["မဟုတ်ဘူး","mə hoʔ bu","nein, stimmt nicht"],["ကား","ka","Auto"]]},
+{d:5,w:1,title:"Vokalzeichen, Teil 2 und „Wie geht's?“",
+ goal:"Du liest ေ ဲ ော ို und führst den Mini-Dialog „Wie geht's? – Gut.“",
+ steps:[["5 Min","Wiederholen: Vokale von gestern mit က lesen."],
+        ["10 Min","Visuell: ေ (ei, steht VOR dem Konsonanten, wird aber danach gesprochen), ဲ (e offen), ော (o offen), ို (o). Beispiele: ကေ kei, ကဲ ke, ကော ko, ကို ko."],
+        ["5 Min","Auditiv: Dialog 5× laut sprechen."]],
+ vocab:[["နေကောင်းလား","nei kaung la?","Geht es dir gut?"],["နေကောင်းပါတယ်","nei kaung ba de","Mir geht es gut."]]},
+{d:6,w:1,title:"s-Reihe und die Tonzeichen",
+ goal:"Du kennst စ ဆ ဇ ည und die Tonzeichen း (hoch) und ့ (knarrend).",
+ steps:[["5 Min","Wiederholen: alle bisherigen Karteikarten."],
+        ["10 Min","Visuell: စ sa, ဆ hsa, ဇ za, ည nya. Dann Töne: ာ ohne Zeichen = tief und lang, mit း = hoch und lang, mit ့ = kurz und knarrend. Vergleiche စာ (sa, Brief/Text) und စား (sa, essen)."],
+        ["5 Min","Hören: Ein YouTube-Video „Burmese tones“ ansehen und die drei Töne mitsprechen."]],
+ vocab:[["စား","sa (hoch)","essen"],["စာ","sa (tief)","Brief, Text"],["ဆား","hsa","Salz"]]},
+{d:7,w:1,trainer:true,title:"Trainer: Wochentest 1",
+ goal:"Alles aus Woche 1 sitzt. Du weißt, wo deine Lücken sind.",
+ steps:[["2 Min","Karteikarten kurz durchsehen."],["15 Min","Test mit Claude (Prompt unten)."],["3 Min","Schwache Karten markieren."]],
+ prompt:`Du bist mein Burmesisch-Trainer. Ich bin absoluter Anfänger, Tag 7 von 30. Heute ist Wochentest 1.
+Bisher gelernt:
+- Konsonanten: က ခ ဂ င စ ဆ ဇ ည
+- Vokalzeichen: ာ ိ ီ ု ူ ေ ဲ ော ို
+- Tonzeichen: း (hoch) und ့ (knarrend)
+- Wörter: မင်္ဂလာပါ, ကျေးဇူးတင်ပါတယ်, ဟုတ်ကဲ့, မဟုတ်ဘူး, နေကောင်းလား, နေကောင်းပါတယ်, ငါး, ကား, စား, စာ, ဆား
+
+Aufgabe heute:
+1. 10 Lese-Aufgaben: Zeig mir Silben aus diesen Konsonanten + Vokalzeichen (z. B. ကို, စား, ဆေ), ich schreibe die Umschrift.
+2. 5 Übersetzungen Deutsch → Burmesisch (ich schreibe Umschrift, Schrift als Bonus).
+3. Ein kurzer Dialog: Begrüßung, Wie geht's, Danke.
+4. Gib mir am Ende eine Note von 1 bis 6 und sag ehrlich, was ich vor Woche 2 nochmal wiederholen sollte.
+
+${TRAINER_RULES}`},
+// ---------- Woche 2 ----------
+{d:8,w:2,title:"t-Reihe und „Ich heiße …“",
+ goal:"Du kennst တ ထ ဒ န und stellst dich mit Namen vor.",
+ steps:[["5 Min","Wiederholen: Karteikarten, vor allem die schwachen aus dem Test."],
+        ["10 Min","Visuell: တ ta, ထ hta, ဒ da, န na. Dann den Satz lernen. Männer sagen ကျွန်တော် (kyə nɔ), Frauen ကျွန်မ (kyə ma) für „ich“."],
+        ["5 Min","Auditiv: Deinen eigenen Vorstellungssatz 10× laut sprechen."]],
+ vocab:[["ကျွန်တော့် နာမည် … ပါ","kyə nɔ nan me … ba","Ich heiße … (Mann)"],["ကျွန်မ နာမည် … ပါ","kyə ma nan me … ba","Ich heiße … (Frau)"],["နာမည် ဘယ်လို ခေါ်လဲ","nan me be lo kho le?","Wie heißt du?"]]},
+{d:9,w:2,title:"Zahlen 0 bis 10",
+ goal:"Du zählst bis 10 und erkennst die burmesischen Ziffern.",
+ steps:[["5 Min","Wiederholen: Vorstellung laut sprechen."],
+        ["10 Min","Visuell: Ziffern ၀ ၁ ၂ ၃ ၄ ၅ ၆ ၇ ၈ ၉ ၁၀ abschreiben. Achtung: ၀ (0) und ဝ (Buchstabe wa) sehen fast gleich aus."],
+        ["5 Min","Auditiv: Zahlen auf YouTube hören, rückwärts von 10 zählen."]],
+ vocab:[["၁ တစ်","tiʔ","1"],["၂ နှစ်","hniʔ","2"],["၃ သုံး","thoun","3"],["၄ လေး","lei","4"],["၅ ငါး","nga","5"],["၆ ခြောက်","chauʔ","6"],["၇ ခုနစ်","khun niʔ","7"],["၈ ရှစ်","shiʔ","8"],["၉ ကိုး","ko","9"],["၁၀ တစ်ဆယ်","tə hse","10"]]},
+{d:10,w:2,trainer:true,title:"Trainer: Vorstellungs-Rollenspiel",
+ goal:"Du kannst dich in einem kurzen Gespräch vorstellen und Zahlen 1 bis 10 sicher nennen.",
+ steps:[["2 Min","Vorstellungssatz und Zahlen kurz durchgehen."],["15 Min","Rollenspiel mit Claude (Prompt unten)."],["3 Min","Neue Wörter auf Karteikarten."]],
+ prompt:`Du bist mein Burmesisch-Trainer. Ich bin absoluter Anfänger, Tag 10 von 30.
+Bisher gelernt: Begrüßung (မင်္ဂလာပါ), Danke, Ja/Nein, Wie geht's, "Ich heiße … " (ကျွန်တော့်/ကျွန်မ နာမည် … ပါ), "Wie heißt du?" (နာမည် ဘယ်လို ခေါ်လဲ), Zahlen 0–10, Konsonanten က ခ ဂ င စ ဆ ဇ ည တ ထ ဒ န.
+
+Aufgabe heute:
+1. Rollenspiel: Du bist eine Person aus Yangon, wir treffen uns zum ersten Mal. Du sprichst nur Burmesisch (mit Umschrift und Deutsch darunter). Begrüßen, Namen austauschen, wie geht's, verabschieden.
+2. Spiel es zweimal: einmal mit Hilfe, beim zweiten Mal zeigst du mir die deutsche Übersetzung erst NACH meiner Antwort.
+3. Zahlen-Blitz: Nenne mir 10 Zahlen zwischen 0 und 10 als burmesische Ziffer (၁, ၇ …), ich antworte mit dem Wort in Umschrift.
+4. Bring mir ein neues, nützliches Wort für Verabschiedung bei und erklär es.
+
+${TRAINER_RULES}`},
+{d:11,w:2,title:"p-Reihe und das Höflichkeitswort ပါ",
+ goal:"Du kennst ပ ဖ ဗ ဘ မ und verstehst, wofür ပါ (ba) steht.",
+ steps:[["5 Min","Wiederholen: Zahlen 0 bis 10."],
+        ["10 Min","Visuell: ပ pa, ဖ pha, ဗ ba, ဘ ba, မ ma. ပါ macht Sätze höflich und taucht ständig auf (ပါတယ်, ပေးပါ). မ vor einem Verb verneint."],
+        ["5 Min","Lesen: In deinen bisherigen Wörtern alle ပ und မ suchen und markieren."]],
+ vocab:[["ဘာ","ba","was"],["အမေ","a mei","Mutter"],["အဖေ","a phei","Vater"]]},
+{d:12,w:2,title:"Fragen stellen",
+ goal:"Du kannst die vier wichtigsten Fragen stellen und kennst den Unterschied လား / လဲ.",
+ steps:[["5 Min","Wiederholen: p-Reihe."],
+        ["10 Min","Lesen: Ja/Nein-Fragen enden mit လား (la), W-Fragen (was, wo, wie viel) mit လဲ (le). Die vier Fragen unten abschreiben."],
+        ["5 Min","Auditiv: Jede Frage 5× laut, dabei auf die Satzmelodie am Ende achten."]],
+ vocab:[["ဒါ ဘာလဲ","da ba le?","Was ist das?"],["ဘယ်မှာလဲ","be hma le?","Wo ist …?"],["ဘယ်လောက်လဲ","be lauʔ le?","Wie viel (kostet das)?"],["ဟုတ်လား","hoʔ la?","Wirklich? Stimmt das?"]]},
+{d:13,w:2,title:"Zahlen bis 100",
+ goal:"Du bildest jede Zahl bis 100.",
+ steps:[["5 Min","Wiederholen: Fragen."],
+        ["10 Min","Lesen: Zehner = Zahl + ဆယ် (hse). 11 = ဆယ့်တစ် (hse tiʔ), 20 = နှစ်ဆယ် (hnə hse), 35 = သုံးဆယ့်ငါး (thoun hse nga), 100 = တစ်ရာ (tə ya). 10 Zahlen selbst bilden und aufschreiben."],
+        ["5 Min","Auditiv: Hausnummern oder Uhrzeiten, die du heute siehst, auf Burmesisch sagen."]],
+ vocab:[["ဆယ့်တစ်","hse tiʔ","11"],["နှစ်ဆယ်","hnə hse","20"],["ငါးဆယ်","nga hse","50"],["တစ်ရာ","tə ya","100"]]},
+{d:14,w:2,trainer:true,title:"Trainer: Wochentest 2 – Zahlen und Fragen",
+ goal:"Zahlen bis 100 und die vier Fragen sitzen.",
+ steps:[["2 Min","Karteikarten durchsehen."],["15 Min","Test mit Claude (Prompt unten)."],["3 Min","Schwache Karten markieren."]],
+ prompt:`Du bist mein Burmesisch-Trainer. Ich bin absoluter Anfänger, Tag 14 von 30. Heute ist Wochentest 2.
+Bisher gelernt:
+- Konsonanten: k-, s-, t-, p-Reihe (က ခ ဂ င စ ဆ ဇ ည တ ထ ဒ န ပ ဖ ဗ ဘ မ), alle Grund-Vokalzeichen, Tonzeichen း und ့
+- Begrüßung, Danke, Ja/Nein, Wie geht's, Vorstellung mit Namen
+- Fragen: ဒါ ဘာလဲ, ဘယ်မှာလဲ, ဘယ်လောက်လဲ, ဟုတ်လား (Regel: လား bei Ja/Nein-Fragen, လဲ bei W-Fragen)
+- Zahlen 0–100, burmesische Ziffern
+
+Aufgabe heute:
+1. 10 Zahlen-Aufgaben gemischt: mal burmesische Ziffer, mal deutsches Zahlwort, mal Umschrift. Bis 100.
+2. 5 Situationen auf Deutsch (z. B. "Du willst wissen, was etwas ist"), ich antworte mit der passenden Frage.
+3. 5 Lückentexte: Soll am Ende လား oder လဲ stehen?
+4. Note 1 bis 6 und ehrliche Einschätzung.
+
+${TRAINER_RULES}`},
+// ---------- Woche 3 ----------
+{d:15,w:3,title:"Die letzten Grundbuchstaben",
+ goal:"Du kennst ယ ရ လ ဝ သ ဟ အ. Damit hast du alle wichtigen Konsonanten gesehen.",
+ steps:[["5 Min","Wiederholen: Zahlen 1 bis 100 in Zehnerschritten."],
+        ["10 Min","Visuell: ယ ya, ရ ya (in Lehnwörtern r), လ la, ဝ wa, သ tha (wie englisch „th“ in „thin“), ဟ ha, အ a (Träger für Wörter, die mit Vokal beginnen). Die ganze Tabelle oben einmal komplett durchlesen."],
+        ["5 Min","Visuell: Karteikarten für die 7 neuen Buchstaben."]],
+ vocab:[["ရေ","yei","Wasser"],["လာ","la","kommen"],["သွား","thwa","gehen"]]},
+{d:16,w:3,title:"Abgestoppte Silben mit ်",
+ goal:"Du verstehst das Zeichen ် und liest Wörter wie တစ် oder နာမည်.",
+ steps:[["5 Min","Wiederholen: alle Konsonanten mit der Tabelle oben."],
+        ["10 Min","Lesen: ် (a-thaʔ) „tötet“ das a eines Konsonanten. Er wird zum Silbenende: က် und တ် und စ် = kurzer Stopp (ʔ), န် und မ် und င် = Nasal (n/ng). Lies damit: တစ်, နှစ်, ဆယ်, နာမည်, ထမင်း."],
+        ["5 Min","Auditiv: Die Wörter von heute auf Forvo anhören."]],
+ vocab:[["ထမင်း","htə min","Reis, Essen"],["အိမ်","ein","Haus, Zuhause"]]},
+{d:17,w:3,trainer:true,title:"Trainer: Lesetraining",
+ goal:"Du entzifferst unbekannte, einfache Wörter selbstständig Buchstabe für Buchstabe.",
+ steps:[["2 Min","Tabelle oben einmal ansehen."],["15 Min","Lesetraining mit Claude (Prompt unten)."],["3 Min","Die 5 Wiederholungswörter auf Karteikarten."]],
+ prompt:`Du bist mein Burmesisch-Trainer. Ich bin Anfänger, Tag 17 von 30.
+Ich kenne jetzt alle wichtigen Konsonanten (က ခ ဂ င စ ဆ ဇ ည တ ထ ဒ န ပ ဖ ဗ ဘ မ ယ ရ လ ဝ သ ဟ အ), die Vokalzeichen ာ ိ ီ ု ူ ေ ဲ ော ို, die Tonzeichen း ့ und das Endzeichen ်.
+Noch NICHT gelernt: die "Mittelzeichen" ျ ြ ွ ှ.
+
+Aufgabe heute: Lesetraining.
+1. Zeig mir 12 echte, einfache burmesische Wörter, die nur aus Zeichen bestehen, die ich schon kenne. Einzeln, ohne Umschrift.
+2. Ich versuche, jedes Wort Buchstabe für Buchstabe zu lesen und schreibe die Umschrift. Erst danach zeigst du Umschrift und Bedeutung.
+3. Wenn ich falsch lese: Zerleg das Wort für mich in seine Teile (Konsonant + Vokalzeichen + Tonzeichen).
+4. Zum Schluss: Welche Zeichen verwechsle ich am häufigsten?
+
+${TRAINER_RULES}`},
+{d:18,w:3,title:"Die Mittelzeichen ျ ြ ွ ှ",
+ goal:"Du erkennst die vier Zeichen, die an Konsonanten „angehängt“ werden.",
+ steps:[["5 Min","Wiederholen: Lesewörter von gestern."],
+        ["10 Min","Visuell: ျ und ြ machen aus k ein „tsch“ (ကျ kya → tscha, ချ cha) bzw. ein j-Gleitlaut (ပြ pya). ွ = w-Gleitlaut (ရွာ ywa). ှ = behaucht/stimmlos (မှာ hma, နှစ် hniʔ). Viele deiner Wörter haben sie schon: ကျေးဇူး, ကျွန်တော်."],
+        ["5 Min","Lesen: In allen Karteikarten diese Zeichen suchen und einkreisen."]],
+ vocab:[["ကျောင်း","kyaung","Schule"],["ပြော","pyo","sprechen, sagen"],["ရွာ","ywa","Dorf"]]},
+{d:19,w:3,title:"Essen und Trinken",
+ goal:"Du bestellst etwas mit „… bitte“ und kennst die typische Begrüßung „Schon gegessen?“.",
+ steps:[["5 Min","Wiederholen: Mittelzeichen."],
+        ["10 Min","Lesen und abschreiben: Wörter unten. Muster zum Bestellen: [Sache] + ပေးပါ (pei ba) = „Gib mir bitte …“. „Schon gegessen?“ ist in Myanmar eine ganz normale Begrüßung, keine Einladung."],
+        ["5 Min","Auditiv: 3 Bestellungen laut sprechen: Wasser, Kaffee, Tee."]],
+ vocab:[["… ပေးပါ","… pei ba","Bitte gib mir …"],["ကော်ဖီ","kɔ phi","Kaffee"],["လက်ဖက်ရည်","ləphəʔ yei","Tee (mit Milch)"],["စားပြီးပြီလား","sa bi bi la?","Schon gegessen? (Begrüßung)"],["စားပြီးပြီ","sa bi bi","Ja, schon gegessen."]]},
+{d:20,w:3,title:"Satzbau: Verb am Ende",
+ goal:"Du baust einfache Aussagen und Verneinungen selbst.",
+ steps:[["5 Min","Wiederholen: Bestellen."],
+        ["10 Min","Lesen: Burmesisch stellt das Verb ans Ende (Subjekt – Objekt – Verb). Aussage: Verb + တယ် (de/te). Verneinung: မ + Verb + ဘူး (bu). Also: ကော်ဖီ ကြိုက်တယ် = Kaffee mag ich. ကော်ဖီ မကြိုက်ဘူး = Kaffee mag ich nicht. 6 eigene Sätze schreiben."],
+        ["5 Min","Auditiv: Die 6 Sätze laut lesen."]],
+ vocab:[["ကြိုက်တယ်","kyaiʔ te","(ich) mag"],["မကြိုက်ဘူး","mə kyaiʔ bu","(ich) mag nicht"],["လိုချင်တယ်","lo chin de","(ich) möchte haben"]]},
+{d:21,w:3,trainer:true,title:"Trainer: Im Teehaus bestellen",
+ goal:"Du bestellst in einem Rollenspiel und sagst, was du magst und was nicht.",
+ steps:[["2 Min","Wörter von Tag 19 und 20 durchsehen."],["15 Min","Rollenspiel mit Claude (Prompt unten)."],["3 Min","Neue Wörter auf Karteikarten."]],
+ prompt:`Du bist mein Burmesisch-Trainer. Ich bin Anfänger, Tag 21 von 30. Heute Wochentest 3 als Rollenspiel.
+Bisher gelernt: alle Grundbuchstaben, ်, Mittelzeichen ျ ြ ွ ှ, Begrüßung, Vorstellung, Zahlen bis 100, Fragen (ဘာလဲ, ဘယ်မှာလဲ, ဘယ်လောက်လဲ), Essen/Trinken (ရေ, ထမင်း, ကော်ဖီ, လက်ဖက်ရည်, … ပေးပါ, စားပြီးပြီလား), Satzbau Subjekt–Objekt–Verb, Aussage mit တယ်, Verneinung mit မ … ဘူး, ကြိုက်တယ်, လိုချင်တယ်.
+
+Aufgabe heute:
+1. Rollenspiel: Du bist Bedienung in einem Teehaus in Yangon. Begrüß mich, frag, was ich möchte, nenn Preise in Kyat (ကျပ်). Ich bestelle zwei Dinge, frage nach dem Preis und bedanke mich.
+2. Bau eine kleine Schwierigkeit ein (z. B. etwas ist aus), damit ich mit "mag ich nicht" oder "möchte stattdessen" reagieren muss.
+3. Danach: 5 Sätze Deutsch → Burmesisch zum Satzbau (Verb am Ende, Verneinung).
+4. Note 1 bis 6 und ehrliche Einschätzung.
+
+${TRAINER_RULES}`},
+// ---------- Woche 4 ----------
+{d:22,w:4,title:"Überlebenssätze",
+ goal:"Du kannst sagen, dass du nicht verstehst, und um Wiederholung bitten.",
+ steps:[["5 Min","Wiederholen: Satzbau-Sätze von Tag 20."],
+        ["10 Min","Lesen und Hören: Die Sätze unten sind die wichtigsten für echte Gespräche. Jeden 5× laut sagen."],
+        ["5 Min","Visuell: Die Sätze auf einen Zettel schreiben und gut sichtbar hinlegen."]],
+ vocab:[["နားမလည်ဘူး","na mə le bu","Ich verstehe nicht."],["ဖြည်းဖြည်း ပြောပါ","phyei phyei pyo ba","Bitte langsam sprechen."],["ထပ်ပြောပါ","htaʔ pyo ba","Bitte wiederholen."],["တောင်းပန်ပါတယ်","taung ban ba de","Entschuldigung."],["ရပါတယ်","ya ba de","Kein Problem. / Geht."]]},
+{d:23,w:4,title:"Einkaufen und handeln",
+ goal:"Du fragst nach dem Preis, verstehst Kyat-Beträge und sagst „zu teuer“.",
+ steps:[["5 Min","Wiederholen: Überlebenssätze."],
+        ["10 Min","Lesen: Preise klingen so: ငါးရာ ကျပ် (nga ya kyaʔ) = 500 Kyat. Für 1000 gibt es ein eigenes Wort: တစ်ထောင် (tə htaun). Übe 5 Preise."],
+        ["5 Min","Auditiv: Einen Markt-Dialog laut sprechen: Wie viel? – 500 Kyat. – Zu teuer, bitte billiger."]],
+ vocab:[["ကျပ်","kyaʔ","Kyat (Währung)"],["တစ်ထောင်","tə htaun","1000"],["ဈေးကြီးတယ်","zei kyi de","Das ist teuer."],["ဈေး လျှော့ပေးပါ","zei shɔ pei ba","Bitte günstiger."]]},
+{d:24,w:4,trainer:true,title:"Trainer: Auf dem Markt",
+ goal:"Du kaufst in einem Rollenspiel ein, verstehst Preise und nutzt die Überlebenssätze.",
+ steps:[["2 Min","Tag 22 und 23 durchsehen."],["15 Min","Rollenspiel mit Claude (Prompt unten)."],["3 Min","Fehler notieren."]],
+ prompt:`Du bist mein Burmesisch-Trainer. Ich bin Anfänger, Tag 24 von 30.
+Bisher gelernt: Grundschrift, Begrüßung, Vorstellung, Zahlen bis 100 plus ရာ (hundert) und ထောင် (tausend), Fragen, Bestellen mit ပေးပါ, Satzbau, Verneinung, Überlebenssätze (နားမလည်ဘူး, ဖြည်းဖြည်း ပြောပါ, ထပ်ပြောပါ, တောင်းပန်ပါတယ်, ရပါတယ်), Einkaufen (ကျပ်, ဈေးကြီးတယ်, ဈေး လျှော့ပေးပါ).
+
+Aufgabe heute:
+1. Rollenspiel: Du bist Händler auf einem Markt in Mandalay und verkaufst Obst. Sprich nur Burmesisch, Umschrift darunter, Deutsch nur, wenn ich "Hilfe" schreibe.
+2. Sag Preise absichtlich manchmal schnell oder ungewöhnlich, damit ich "Bitte wiederholen" oder "Ich verstehe nicht" benutzen muss.
+3. Ich soll handeln. Gib nach dem zweiten Versuch nach.
+4. Danach 8 Preis-Aufgaben: Du schreibst einen Betrag in burmesischen Ziffern oder Wörtern, ich sage ihn auf Deutsch.
+5. Note 1 bis 6.
+
+${TRAINER_RULES}`},
+{d:25,w:4,title:"Zeit: heute, morgen, Uhrzeit",
+ goal:"Du kannst sagen, wann etwas ist.",
+ steps:[["5 Min","Wiederholen: Markt-Wörter."],
+        ["10 Min","Lesen: Zeitwörter stehen am Satzanfang. Uhrzeit = Zahl + နာရီ (na yi): ခုနစ်နာရီ = 7 Uhr. Bilde: „Heute um 7 Uhr“, „Morgen gehe ich“ (မနက်ဖြန် သွားမယ်, Zukunft mit မယ် me)."],
+        ["5 Min","Visuell: Deinen Dienstplan dieser Woche auf Burmesisch notieren (nur Tag + Uhrzeit)."]],
+ vocab:[["ဒီနေ့","di nei","heute"],["မနက်ဖြန်","mə neʔ phyan","morgen"],["မနေ့က","mə nei ga","gestern"],["အခု","a khu","jetzt"],["နာရီ","na yi","Uhr, Stunde"]]},
+{d:26,w:4,title:"Familie und Anrede",
+ goal:"Du nennst Familienmitglieder und weißt, wie man Menschen höflich anspricht.",
+ steps:[["5 Min","Wiederholen: Zeitwörter."],
+        ["10 Min","Lesen: In Myanmar spricht man Leute mit einem Titel vor dem Namen an: ဦး (U) ältere Männer, ဒေါ် (Daw) ältere Frauen, ကို (Ko) junge Männer, မ (Ma) junge Frauen. Familienwörter unten lernen."],
+        ["5 Min","Auditiv: Deine Familie in 3 Sätzen beschreiben (z. B. „Ich habe eine ältere Schwester“ = အစ်မ ရှိတယ် a ma shi de)."]],
+ vocab:[["အစ်ကို","a ko","älterer Bruder"],["အစ်မ","a ma","ältere Schwester"],["သူငယ်ချင်း","thə nge chin","Freund/in"],["ရှိတယ်","shi de","es gibt / ich habe"]]},
+{d:27,w:4,title:"Große Wiederholung",
+ goal:"Alle Karteikarten einmal durch. Du weißt genau, was noch wackelt.",
+ steps:[["15 Min","Alle Karteikarten durchgehen. Sicher = Stapel A, unsicher = Stapel B."],
+        ["5 Min","Stapel B laut lesen und je einmal schreiben. Diese Liste brauchst du für morgen."]],
+ vocab:[]},
+{d:28,w:4,trainer:true,title:"Trainer: Das große Gespräch",
+ goal:"Ein zusammenhängendes Gespräch mit allem, was du kannst.",
+ steps:[["2 Min","Stapel B von gestern bereitlegen."],["15 Min","Gespräch mit Claude (Prompt unten)."],["3 Min","Fehler notieren."]],
+ prompt:`Du bist mein Burmesisch-Trainer. Ich bin Anfänger, Tag 28 von 30.
+Ich kann: Grundschrift lesen (langsam), begrüßen, mich vorstellen, Zahlen bis 1000, Fragen (ဘာလဲ, ဘယ်မှာလဲ, ဘယ်လောက်လဲ, လား/လဲ), bestellen (… ပေးပါ), mögen/nicht mögen, möchten, Überlebenssätze, einkaufen und handeln, Zeit (heute, morgen, gestern, jetzt, Uhrzeit, Zukunft mit မယ်), Familie und Anrede (ဦး, ဒေါ်, ကို, မ).
+Diese Wörter sind noch unsicher: [HIER DEINE STAPEL-B-WÖRTER EINFÜGEN]
+
+Aufgabe heute:
+1. Ein durchgehendes Gespräch: Wir lernen uns kennen (Namen, wie geht's), gehen zusammen ins Teehaus (bestellen, Preis), und verabreden uns für morgen (Uhrzeit). Du sprichst Burmesisch, Umschrift darunter, Deutsch nur auf "Hilfe".
+2. Bau meine unsicheren Wörter gezielt ins Gespräch ein.
+3. Zum Schluss: eine ehrliche Liste, was gut lief und welche 3 Dinge ich in den letzten 2 Tagen noch üben sollte.
+
+${TRAINER_RULES}`},
+{d:29,w:4,title:"Dein eigener kleiner Text",
+ goal:"Du schreibst 5 Sätze über dich in burmesischer Schrift.",
+ steps:[["5 Min","Wiederholen: die 3 Punkte aus dem gestrigen Feedback."],
+        ["12 Min","Schreiben (Hand oder Tastatur): Begrüßung, Name, was du magst, was du nicht magst, eine Zeitangabe. Nutze nur, was du gelernt hast. Den Text morgen Claude zeigen."],
+        ["3 Min","Auditiv: Den Text laut vorlesen."]],
+ vocab:[]},
+{d:30,w:4,trainer:true,title:"Trainer: Abschlusstest und Plan für Monat 2",
+ goal:"Du weißt ehrlich, wo du stehst, und hast einen Plan für die nächsten 30 Tage.",
+ steps:[["15 Min","Abschluss mit Claude (Prompt unten). Text von gestern bereithalten."],["5 Min","Feiern. 30 Tage durchgezogen ist die eigentliche Leistung."]],
+ prompt:`Du bist mein Burmesisch-Trainer. Ich habe gerade einen 30-Tage-Anfängerplan abgeschlossen (20 Min/Tag, gemischter Lernstil, Schichtdienst).
+Gelernt: Grundschrift (alle wichtigen Konsonanten, Vokal-, Ton-, End- und Mittelzeichen), ca. 90 Wörter und Sätze: Begrüßung, Vorstellung, Zahlen bis 1000, Fragen, Bestellen, Mögen/Möchten, Verneinung, Überlebenssätze, Einkaufen, Zeit, Familie und Anrede.
+
+Aufgabe heute:
+1. Hier ist mein selbst geschriebener Text: [HIER DEINE 5 SÄTZE VON TAG 29 EINFÜGEN]. Korrigiere ihn Satz für Satz und erkläre jeden Fehler kurz.
+2. Abschlusstest mit 15 gemischten Aufgaben: Lesen, Zahlen, Übersetzen, Fragen bilden, eine Mini-Situation.
+3. Ehrliche Gesamteinschätzung: Wo stehe ich (bitte ohne Schönreden)?
+4. Erstell mir einen Plan für Monat 2 (weiter 20 Min/Tag), der auf meinen Schwächen aufbaut: Wochenthemen, wieder mit Trainer-Tagen, und Tipps, wie ich mehr echtes Burmesisch höre.
+
+${TRAINER_RULES}`}
+];
+
+// ---------- Rendering ----------
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("bm30:"+k); return v===null? d : JSON.parse(v);}catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("bm30:"+k, JSON.stringify(v)); }catch(e){} }
+};
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Burmesische Textstellen in eigene Schrift setzen; alleinstehende Zeichen bekommen einen Platzhalterkreis
+const my = s => esc(s)
+  .replace(/(^|[\s(,:„])([\u102B-\u103E]+)/g, "$1\u25CC$2")
+  .replace(/([\u1000-\u109F\u25CC][\u1000-\u109F\u25CC\u200B]*)/g, '<span class="my">$1</span>');
+
+$("#alpha").innerHTML = ALPHA.map(([c,r]) => `<div><b>${c}</b><small>${r}</small></div>`).join("");
+
+let done = store.get("done", {});
+const startEl = $("#start"), mEl = $("#tMorning"), eEl = $("#tEvening");
+startEl.value = store.get("start", new Date().toISOString().slice(0,10));
+mEl.value = store.get("morning", "07:00");
+eEl.value = store.get("evening", "20:30");
+
+function addMin(t, m){ const [h,mm] = t.split(":").map(Number); const x = h*60+mm+m; return String(Math.floor(x/60)%24).padStart(2,"0")+":"+String(x%60).padStart(2,"0"); }
+function dateFor(d){
+  if(!startEl.value) return "";
+  const dt = new Date(startEl.value+"T12:00:00"); dt.setDate(dt.getDate()+d-1);
+  return dt.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"});
+}
+
+function render(){
+  const m = mEl.value||"07:00", e = eEl.value||"20:30";
+  let html = "";
+  for(const w of WEEKS){
+    html += `<section class="week"><h2>${w.title}</h2><div class="sub">${w.sub}</div>`;
+    for(const d of DAYS.filter(x=>x.w===w.n)){
+      const isDone = !!done[d.d];
+      html += `<article class="card day ${d.trainer?"trainer":""} ${isDone?"is-done":""}" data-day="${d.d}" data-trainer="${d.trainer?1:0}">
+        <header>
+          <div class="num">${d.d}</div>
+          <div class="dhead">
+            <h3>${my(d.title)}${d.trainer?'<span class="badge">Trainer-Tag</span>':""}</h3>
+            <div class="meta">${dateFor(d.d)} · Morgens ${m}–${addMin(m,20)} oder abends ${e}–${addMin(e,20)}</div>
+          </div>
+          <label class="check"><input type="checkbox" data-done="${d.d}" ${isDone?"checked":""}> erledigt</label>
+        </header>
+        <p class="goal">Ziel: ${my(d.goal)}</p>
+        <ul class="steps">${d.steps.map(([t,s])=>`<li><span class="t">${t}</span> ${my(s)}</li>`).join("")}</ul>
+        ${d.vocab && d.vocab.length ? `<table class="vocab">${d.vocab.map(([a,b,c])=>`<tr><td>${a}</td><td>${esc(b)}</td><td>${my(c)}</td></tr>`).join("")}</table>`:""}
+        ${d.prompt ? `<div class="prompt"><div class="ph"><span>Prompt für Claude: kopieren und in einen neuen Chat einfügen</span><button class="btn" data-copy="${d.d}">Kopieren</button></div><pre id="p${d.d}">${esc(d.prompt)}</pre></div>`:""}
+      </article>`;
+    }
+    html += `</section>`;
+  }
+  $("#plan").innerHTML = html;
+  applyFilter(); updateProgress();
+}
+
+function updateProgress(){
+  const n = Object.values(done).filter(Boolean).length;
+  $("#doneCount").textContent = n; $("#bar").style.width = (n/30*100)+"%";
+}
+function applyFilter(){
+  const only = $("#onlyTrainer").getAttribute("aria-pressed")==="true";
+  document.querySelectorAll(".day").forEach(el => el.classList.toggle("hidden", only && el.dataset.trainer!=="1"));
+}
+
+document.addEventListener("change", ev => {
+  const id = ev.target.dataset && ev.target.dataset.done;
+  if(id){ done[id] = ev.target.checked; store.set("done", done);
+    ev.target.closest(".day").classList.toggle("is-done", ev.target.checked); updateProgress(); }
+});
+document.addEventListener("click", ev => {
+  const id = ev.target.dataset && ev.target.dataset.copy;
+  if(!id) return;
+  const text = DAYS.find(x=>x.d==id).prompt;
+  const ok = () => { ev.target.textContent = "Kopiert ✓"; setTimeout(()=>ev.target.textContent="Kopieren",1800); };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(ok, fallback); } else fallback();
+  function fallback(){ const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");ok();}catch(e){} ta.remove(); }
+});
+[startEl,mEl,eEl].forEach(el => el.addEventListener("change", () => {
+  store.set("start", startEl.value); store.set("morning", mEl.value); store.set("evening", eEl.value); render();
+}));
+$("#onlyTrainer").addEventListener("click", ev => {
+  const b = ev.currentTarget; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"); applyFilter();
+});
+$("#toggleTheme").addEventListener("click", () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark"; store.set("theme", r.dataset.theme);
+});
+(function(){ const t = store.get("theme", null); if(t) document.documentElement.dataset.theme = t; })();
+render();
+</script>
+</body>
+</html>
