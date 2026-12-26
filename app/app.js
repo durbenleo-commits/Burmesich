@@ -208,7 +208,7 @@ function kopieren(feld, meldung, ok) {
 }
 
 /* ---------- Pyit, der Helfer ---------- */
-let KI = null, kiLauf = null;
+let KI = null, kiLauf = null, kiOffen = !!(window.claude && window.claude.use); // offen = Antwort steht noch aus
 function pyit() {
   const rat = HELFER.rat(S);
   app.innerHTML = `<div class="wrap seite chat"><div class="chatkopf">${puppe("wackel")}<div><h1>Pyit</h1><p>${KI ? "Frag mich zu Wörtern, Sätzen oder deinem Lernstand. Ich antworte mit Claude und kann mich irren." : "Ich kenne deinen Lernstand und helfe beim Dranbleiben."}</p></div></div>
@@ -218,7 +218,7 @@ function pyit() {
   <form id="chatform"><textarea id="eingabe" rows="2" maxlength="1500" aria-label="${KI ? "Deine Frage an Pyit" : "Frage für Claude"}" placeholder="${KI ? "Frag Pyit etwas" : "Eigene Frage, zum Beispiel: Wann benutze ich ပါ?"}"></textarea>
   <div class="reihe"><button class="btn" id="senden">${KI ? "Senden" : "Für Claude kopieren"}</button>${KI ? "" : `<a class="btn zwei" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen</a>`}${S.chat.length ? `<button type="button" class="btn zwei" id="leeren">Verlauf löschen</button>` : ""}</div>
   <p role="status" id="meldung"></p>
-  ${KI ? "" : `<p class="tr">Eigene Fragen beantwortet diese Fassung nicht selbst, weil dafür ein geheimer Schlüssel in der öffentlichen Seite stehen müsste. Der kopierte Text enthält deinen Lernstand, füg ihn einfach in einen Claude-Chat ein.</p>`}</form></div>`;
+  ${KI ? "" : `<p class="tr">${kiOffen ? "Claude wird gerade verbunden, das kann eine Minute dauern. Bis dahin geht es auch so:" : window.claude ? "Claude ist hier nicht verfügbar, dein Kontingent oder deine Freigabe könnte der Grund sein." : "Eigene Fragen beantwortet diese Fassung nicht selbst, weil dafür ein geheimer Schlüssel in der öffentlichen Seite stehen müsste."} Der kopierte Text enthält deinen Lernstand, füg ihn einfach in einen Claude-Chat ein.</p>`}</form></div>`;
   $("#chatform").onsubmit = e => {
     e.preventDefault();
     const t = $("#eingabe").value.trim();
@@ -526,8 +526,8 @@ zeigen();
 if (window.claude && window.claude.use) {
   // Kommt erst später an und kann ausbleiben, die App läuft bis dahin ohne.
   window.claude.use("sample").then(s => {
-    KI = s; if (!s || location.hash !== "#pyit") return;
+    KI = s; kiOffen = false; if (location.hash !== "#pyit") return;
     const t = $("#eingabe")?.value || ""; pyit(); $("#eingabe").value = t;
-  }).catch(() => { /* ohne KI weiter */ });
+  }).catch(() => { kiOffen = false; });
   ABGLEICH.starten();
 } else if ("serviceWorker" in navigator && /^http/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => { /* ohne Offline-Modus weiter */ });
