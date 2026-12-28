@@ -1,5 +1,5 @@
 /* Offline-Speicher. Bei jeder Änderung an der App VERSION erhöhen, sonst sehen Nutzer die alte Fassung. */
-const VERSION = "burmesisch-app-2";
+const VERSION = "burmesisch-app-3";
 const DATEIEN = [
   "./", "index.html", "style.css", "data.js", "audio.js", "logik.js", "ton.js", "helfer.js", "abgleich.js", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png",

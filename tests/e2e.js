@@ -142,7 +142,10 @@ const schritt = async (name, f) => { try { await f(); ok++; console.log("ok   " 
   await schritt("Eigene Stimme aufnehmen, und ohne Mikrofon weiter", async () => {
     const bb = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] }), c = await bb.newContext({ permissions: ["microphone"] }), q = await c.newPage();
     q.on("pageerror", e => fehler.push(e.message)); await q.goto(U); await q.click(".kopf .btn"); await q.click("[data-weiter]"); await q.click("[data-aufnahme]"); await q.waitForSelector("[data-aufnahme=an]"); await q.waitForTimeout(400); await q.click("[data-aufnahme=an]"); await q.waitForSelector("[data-eigene]"); await bild(q, "aufnahme"); await bb.close();
-    const r = await neu(); await r.click(".kopf .btn"); await r.click("[data-weiter]"); await r.click("[data-aufnahme]"); await r.waitForSelector("text=Kein Zugriff"); await r.click("[data-weiter]"); await r.context().close();
+    const r = await neu(); await r.click(".kopf .btn"); await r.click("[data-weiter]"); await r.click("[data-aufnahme]"); await r.waitForSelector("text=Kein Zugriff"); await bild(r, "mikro-hilfe");
+    await r.setInputFiles("[data-datei]", { name: "a.wav", mimeType: "audio/wav", buffer: stille() }); await r.waitForSelector("[data-eigene]"); assert.ok(await r.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await r.click("[data-weiter]");
+    await r.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("nein", "NotAllowedError"); }; gehe("ich"); }); await r.click("[data-aufnahme]"); await r.waitForSelector(".mikro h3"); assert.match(await r.innerText(".mikro"), /Berechtigungen/);
+    const g = await neu({}, () => { window.claude = { use: async () => null }; navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("nein", "NotAllowedError"); }; }); await g.evaluate(() => gehe("ich")); await g.click("[data-aufnahme]"); await g.waitForSelector(".mikro h3"); assert.match(await g.innerText(".mikro"), /in Chrome/); await g.context().close(); await r.context().close();
   });
   const KI = () => {
     const docs = window.__docs = JSON.parse(sessionStorage.d || "{}"); window.__ki = [];

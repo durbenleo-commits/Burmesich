@@ -82,8 +82,11 @@ const TON = (function () {
   const kannAufnehmen = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   async function aufnehmen(fertig) {
     stopp(); verwerfen();
+    if (!kannAufnehmen()) throw new DOMException("Aufnahme nicht möglich", "NotSupportedError");
     const strom = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const teile = [], r = new MediaRecorder(strom);
+    const teile = [];
+    let r;
+    try { r = new MediaRecorder(strom); } catch (e) { strom.getTracks().forEach(t => t.stop()); throw e; }
     rec = r;
     r.ondataavailable = e => { if (e.data.size) teile.push(e.data); };
     r.onstop = () => {
@@ -99,13 +102,14 @@ const TON = (function () {
     if (eigene) URL.revokeObjectURL(eigene);
     eigene = null;
   }
+  const eigeneSetzen = datei => { verwerfen(); eigene = URL.createObjectURL(datei); };
   function eigeneSpielen() {
     if (!eigene) return;
     stopp(); spieler = spieler || new Audio(); spieler.src = eigene; spieler.playbackRate = 1; spieler.play().catch(() => { /* nicht abspielbar */ });
   }
 
   return {
-    sprich, stopp, klang, kannAufnehmen, aufnehmen, aufnahmeEnde, verwerfen, eigeneSpielen,
+    sprich, stopp, klang, aufnehmen, eigeneSetzen, aufnahmeEnde, verwerfen, eigeneSpielen,
     hoerbar: t => an && (hatAufnahme(t) || !!stimme),
     vorladen: liste => { if (an) liste.filter(hatAufnahme).forEach(t => holen(t).catch(() => { /* beim Abspielen neu versuchen */ })); },
     einstellen: s => { an = s.ton; tempo = s.tempo; },

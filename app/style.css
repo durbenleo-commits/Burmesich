@@ -148,6 +148,11 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 .reihe.mitte{justify-content:center;align-items:center}
 .reihe.mitte .btn{padding-inline:16px;font-size:17px}
 .reihe .btn{text-decoration:none;display:inline-grid;place-items:center}
+.mikro{font-weight:500}
+.mikro .notiz{display:grid;gap:12px}
+.mikro label{position:relative;display:grid;place-items:center;text-align:center;cursor:pointer}
+.mikro input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.mikro label:focus-within{outline:3px solid var(--red);outline-offset:3px}
 .link{border:0;background:none;text-decoration:underline;min-height:44px;color:var(--soft)}
 .btn.an{background:var(--red);color:light-dark(#fff,#2b0f1c)}
 h1:focus,h2:focus{outline:none}

@@ -1,5 +1,10 @@
 # Änderungen an der Lern-App
 
+## 1.1 (Dezember 2026)
+
+- Mikrofon-Test unter „Ich“
+- Wenn der Zugriff scheitert, sagt die App je nach Ursache, was hilft, und bietet die Recorder-App des Handys als Ausweg an
+
 ## 1.0 (Dezember 2026)
 
 - 14 Themen mit 47 Lektionen, 14 Tests und 201 Einträgen: Schrift, Zahlen, Wörter, Sätze

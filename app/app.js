@@ -169,6 +169,8 @@ function ich() {
     : `<p>Für ${auf ? "ganze Sätze" : "Hörübungen"} braucht die App eine burmesische Stimme, und dein Browser meldet keine. Auf Android kannst du die Sprachausgabe <a href="https://play.google.com/store/apps/details?id=org.saomaicenter.myanmartts" target="_blank" rel="noopener">SM Myanmar TTS</a> installieren und in den Android-Einstellungen unter „Text-in-Sprache-Ausgabe“ als bevorzugtes Modul wählen. Danach die App neu öffnen. Ob das klappt, hängt vom Gerät ab.</p>`}
   ${feld("ton", "Burmesisch vorlesen", "", haken("ton"))}
   ${feld("tempo", "Sprechtempo", "", wahl("tempo", [[0.6, "Langsam"], [0.8, "Etwas langsamer"], [1, "Normal"]]))}</section>
+  <section><h2>Mikrofon</h2><p>Bei neuen Wörtern kannst du dich selbst aufnehmen und mit dem Original vergleichen. Die Aufnahme bleibt auf deinem Gerät und wird nicht gespeichert. Bewerten kann die App sie nicht.</p>
+  <div class="reihe"><button class="btn zwei" data-aufnahme>Mikrofon testen</button></div><div class="mikro" role="status"></div></section>
   <section><h2>Einstellungen</h2>
   ${feld("ziel", "Tagesziel", "Eine Lektion bringt 10 bis 15 Punkte.", wahl("ziel", [[15, "15 Punkte"], [30, "30 Punkte"], [60, "60 Punkte"]]))}
   ${feld("tr", "Umschrift in Fragen", "Automatisch blendet sie bei Wörtern aus, die du schon gut kannst.", wahl("tr", [["auto", "Automatisch"], ["immer", "Immer"], ["nie", "Nie"]]))}
@@ -329,7 +331,7 @@ function aufgabe() {
   } else if (x.t === "neu") {
     const ton = tonBtn(it.my);
     h = `<h2 tabindex="-1">${it.z ? "Neues Zeichen" : it.teile.length > 1 ? "Neuer Satz" : "Neues Wort"}</h2><div class="frage">${my(it.my, "gross " + (it.z ? "kurz" : ""))}<span class="tr">${it.tr}</span>${it.de !== it.tr ? `<span class="de">${it.de}</span>` : ""}</div>
-      <div class="reihe mitte">${ton}${TON.kannAufnehmen() && !L.keinMikro ? `<button class="btn zwei" data-aufnahme>Selbst einsprechen</button>` : ""}</div>${it.notiz ? `<p class="notiz">${text(it.notiz)}</p>` : ""}`;
+      <div class="reihe mitte">${ton}<button class="btn zwei" data-aufnahme>Selbst einsprechen</button></div><div class="mikro" role="status"></div>${it.notiz ? `<p class="notiz">${text(it.notiz)}</p>` : ""}`;
     unten = weiter; TON.sprich(it.my);
   } else if (x.t === "mc") {
     const q = x.q === "au" && (L.still || !TON.hoerbar(it.my)) ? (x.a === "my" ? "de" : "my") : x.q;
@@ -448,21 +450,36 @@ function fertig() {
 /* ---------- Eigene Stimme ---------- */
 async function aufnahme(b) {
   if (b.dataset.aufnahme === "an") return TON.aufnahmeEnde();
-  const x = L.x; b.disabled = true;
+  const hilfe = app.querySelector(".mikro");
+  b.disabled = true; hilfe.innerHTML = "";
   try {
-    await TON.aufnehmen(() => {
-      if (L?.x !== x || !b.isConnected) return;
-      b.dataset.aufnahme = ""; b.textContent = "Noch einmal einsprechen"; b.classList.remove("an");
-      if (!$("[data-eigene]")) b.insertAdjacentHTML("afterend", `<button class="btn zwei" data-eigene>Mich anhören</button>`);
-      TON.eigeneSpielen();
-    });
-    if (L?.x !== x || !b.isConnected) return TON.verwerfen();
+    await TON.aufnehmen(() => { if (b.isConnected) aufnahmeFertig(b); });
+    if (!b.isConnected) return TON.verwerfen();
     b.disabled = false; b.dataset.aufnahme = "an"; b.textContent = "Aufnahme läuft, stopp"; b.classList.add("an");
-  } catch {
-    if (!L) return;
-    L.keinMikro = true; if (b.isConnected) b.outerHTML = `<p class="tr">Kein Zugriff auf das Mikrofon. Sprich einfach laut mit.</p>`;
+  } catch (e) {
+    if (!b.isConnected) return;
+    b.disabled = false; b.textContent = "Noch einmal versuchen";
+    hilfe.innerHTML = `<div class="notiz"><h3>Kein Zugriff aufs Mikrofon</h3><p>${mikroHilfe(e.name)}</p>
+      <label class="btn zwei">Mit der Recorder-App aufnehmen<input type="file" accept="audio/*" capture data-datei></label></div>`;
   }
 }
+function aufnahmeFertig(b) {
+  b.dataset.aufnahme = ""; b.textContent = "Noch einmal einsprechen"; b.classList.remove("an");
+  if (!$("[data-eigene]")) b.insertAdjacentHTML("afterend", `<button class="btn zwei" data-eigene>Mich anhören</button>`);
+  TON.eigeneSpielen();
+}
+/* Sagt je nach Ursache, was wirklich hilft. */
+function mikroHilfe(name) {
+  if (name === "NotFoundError") return "Dieses Gerät meldet kein Mikrofon. Schließ eins an oder prüf die Verbindung.";
+  if (name === "NotReadableError" || name === "AbortError") return "Eine andere App benutzt das Mikrofon gerade. Beende Anrufe und Aufnahmen und versuch es noch einmal.";
+  if (window.claude) return "In der Claude-App ist das Mikrofon für diese Seite gesperrt, das kannst du dort nicht umstellen. Öffne den Link der Seite stattdessen in Chrome und tippe dort auf „Zulassen“. Hast du gerade schon zugestimmt, versuch es noch einmal.";
+  if (name === "NotAllowedError") return "Der Zugriff ist abgelehnt. In Chrome: Tippe auf das Symbol links neben der Adresse, dann auf „Berechtigungen“ und erlaube das Mikrofon. In der installierten App: Halte das App-Symbol gedrückt, öffne die App-Info und dort die Berechtigungen.";
+  return "Dieser Browser kann hier nicht aufnehmen. Versuch es mit einem aktuellen Chrome.";
+}
+document.addEventListener("change", ev => {
+  const d = ev.target; if (!("datei" in d.dataset) || !d.files[0]) return;
+  TON.eigeneSetzen(d.files[0]); aufnahmeFertig(app.querySelector("[data-aufnahme]")); d.value = "";
+});
 
 /* ---------- Bedienung ---------- */
 document.addEventListener("click", ev => {
@@ -481,10 +498,10 @@ document.addEventListener("click", ev => {
     else if (d.antwort) dialogAntwort(+d.antwort);
     return;
   }
-  if (!L) return;
-  if ("weiter" in d) return weiter();
   if ("aufnahme" in d) return void aufnahme(b);
   if ("eigene" in d) return TON.eigeneSpielen();
+  if (!L) return;
+  if ("weiter" in d) return weiter();
   if (L.zu) return;
   if ("still" in d) { L.still = true; TON.stopp(); return aufgabe(); }
   if ("wischen" in d) { if (L.tafel) { L.tafel.striche = []; L.tafel.malen(); } return; }
