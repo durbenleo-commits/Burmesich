@@ -80,12 +80,12 @@ test("Serie verzeiht einen Tag in sieben", () => {
   assert.equal(f([0, 2, 4]), 2); assert.equal(f([0, 3]), 1); assert.equal(f([2, 3]), 2); assert.equal(f([3, 4]), 0); assert.equal(f([]), 0);
 });
 test("Thema überspringen klappt nur ab 80 %", () => {
-  const s = L.leer(), l = L.LEK["start:test"];
-  assert.ok(L.offen(s, l.id)); assert.ok(!L.offen(s, "schrift1:test"));
+  const s = L.leer(), l = L.LEK["start:test"]; assert.ok(!L.offen(s, l.id)); spiele(s, "k"); spiele(s, "s"); const vorher = L.gelernt(s).length;
+  assert.ok(L.offen(s, l.id)); assert.ok(!L.offen(s, "schrift2:test"));
   let q = L.lektionBauen(s, l, () => false); let e = L.abschliessen(s, s.cur = { id: l.id, q, i: 0, falsch: l.ids.slice() });
-  assert.equal(e.bestanden, false); assert.ok(!(l.id in s.fertig)); assert.equal(L.gelernt(s).length, 0);
+  assert.equal(e.bestanden, false); assert.ok(!(l.id in s.fertig)); assert.equal(L.gelernt(s).length, vorher);
   q = L.lektionBauen(s, l, () => false); e = L.abschliessen(s, s.cur = { id: l.id, q, i: 0, falsch: [] });
-  assert.ok(e.uebersprungen); assert.ok("hallo" in s.fertig); assert.equal(L.gelernt(s).length, l.ids.length); assert.ok(L.offen(s, "k"));
+  assert.ok(e.uebersprungen); assert.ok("hallo" in s.fertig); assert.equal(L.gelernt(s).length, vorher + l.ids.length); assert.ok(L.offen(s, "ichwort"));
 });
 test("Alle Lektionen nacheinander schalten den ganzen Kurs frei", () => {
   const s = L.leer(); let n, i = 0;
@@ -93,11 +93,22 @@ test("Alle Lektionen nacheinander schalten den ganzen Kurs frei", () => {
   assert.equal(i, L.LEKTIONEN.length); assert.ok(DIALOGE.every(d => L.dialogOffen(s, d)));
   assert.equal(L.gelernt(s).length, Object.keys(L.ITEMS).length);
 });
+test("Alphabet zuerst, nach zwei Lektionen laufen beide Spuren abwechselnd", () => {
+  const s = L.leer(), folge = [];
+  for (let i = 0; i < 8; i++) { const n = L.naechste(s); folge.push(n.einheit.spur); spiele(s, n.id); }
+  assert.deepEqual(folge, ["abc", "abc", "wort", "abc", "wort", "abc", "wort", "abc"]);
+  const alt = L.leer(); alt.fertig.hallo = 90; assert.ok(L.offen(alt, "gehts")); assert.equal(L.naechste(alt).id, "k"); // alter Stand behält seine Wörter
+});
+test("Alle 33 Buchstaben kommen im Kurs vor, Namen passen zum Buchstaben", () => {
+  const b = L.TAFEL.flat(); assert.equal(new Set(b).size, 33);
+  for (const x of b) { assert.match(L.LAUT[x], /^[a-z]+\.$/, x); if (L.NAMEN[x]) assert.ok(L.NAMEN[x][1].startsWith(L.LAUT[x]) && L.NAMEN[x][2].startsWith(L.LAUT[x].slice(0, -1) + ","), x); }
+  assert.deepEqual(b.filter(x => !L.NAMEN[x]).join(""), "ငမလဝသဟအ");
+});
 test("Kaputte oder fremde Sicherungen richten nichts an", () => {
   for (const x of [null, 1, "x", [], {}, { v: 2 }]) assert.equal(L.pruefen(x), null);
   const s = L.pruefen({ v: 1, tage: { "2026-01-01": -5, x: 3, "2026-01-02": 7 }, fertig: { nix: 1, k: 90, "d-weg": 50 }, srs: { "k:က": { b: 99, f: "2026-01-01" }, boese: { b: 1, f: "2026-01-01" } }, set: { ziel: 1, tr: "<b>" }, chat: [{ w: "x", t: "a" }, 5], cur: { id: "k", i: 0, q: [{ t: "bau", id: "k:က", teile: [["<img>", "x"]] }] } });
   assert.deepEqual(s.tage, { "2026-01-02": 7 }); assert.deepEqual(s.fertig, { k: 90, "d-weg": 50 }); assert.deepEqual(Object.keys(s.srs), ["k:က"]);
-  assert.equal(s.srs["k:က"].b, 6); assert.equal(s.set.ziel, 30); assert.equal(s.set.tr, "auto"); assert.equal(s.cur, null); assert.deepEqual(s.chat, []);
+  assert.equal(s.srs["k:က"].b, 6); assert.equal(s.set.ziel, 30); assert.equal(s.set.tr, "immer"); assert.equal(s.cur, null); assert.deepEqual(s.chat, []);
   for (const q of [[null], [{}], [{ t: "neu", id: "constructor" }], [{ t: "mc", id: "k:က", q: "my", a: "de", o: [] }]]) assert.equal(L.pruefen({ v: 1, cur: { id: "k", i: 0, q } }).cur, null);
 });
 test("Speicherstand übersteht Speichern und Laden", () => {
@@ -112,7 +123,7 @@ test("Zwei Geräte werden verlustfrei zusammengeführt", () => {
 });
 test("Helfer gibt in jeder Lage einen brauchbaren Rat", () => {
   const ziele = z => /^ueben:/.test(z) || !!L.LEK[z], s = L.leer();
-  assert.equal(H.rat(s).ziel, "hallo");
+  assert.equal(H.rat(s).ziel, "k");
   spiele(s, "hallo"); assert.ok(ziele(H.rat(s).ziel));
   s.tage[L.tag()] = 99; assert.match(H.rat(s).text, /aufhören|laufen aber nicht weg/);
   stelle("2026-03-20T12:00"); assert.match(H.rat(s).text, /10 Tage Pause/); assert.equal(H.rat(s).ziel, "ueben:faellig");
@@ -120,6 +131,19 @@ test("Helfer gibt in jeder Lage einen brauchbaren Rat", () => {
   assert.ok(!/undefined|NaN/.test(H.auftrag(s) + H.auftrag(L.leer())));
   s.chat = [{ w: "pyit", t: "a" }, { w: "ich", t: "b" }, { w: "pyit", t: "c" }];
   const v = H.verlauf(s, "d"); v.forEach((m, i) => assert.equal(m.role, i % 2 ? "assistant" : "user")); assert.equal(v.at(-1).content, "d");
+});
+test("Jedes Wort und jeder Satz hat eine Sprachdatei", () => {
+  const { STIMME, KLANG } = require("../app/stimme.js");
+  for (const roh of alleSaetze) for (const w of [L.satz(roh).my, ...L.satz(roh).teile.map(t => t[0])]) { const d = STIMME[w] || STIMME[KLANG[w]]; assert.ok(d && d.length > 1000, w); }
+});
+test("Silben: Umbruch nie mitten in der Silbe, Text bleibt gleich", () => {
+  assert.deepEqual(L.silben("ကျေးဇူးတင်ပါတယ်"), ["ကျေး", "ဇူး", "တင်", "ပါ", "တယ်"]);
+  for (const i of Object.values(L.ITEMS)) { const s = L.silben(i.my); assert.equal(s.join(""), i.my); for (const x of s) assert.match(x, /^[က-ဪဿ၀-၏]/); }
+});
+test("Erklärungen haben Umschrift, alte Stände bekommen sie eingeschaltet", () => {
+  assert.equal(L.lesen("က ခ ဂ င"), "ka. kha. ga. nga."); assert.equal(L.lesen("ာ"), "");
+  for (const e of KURS) for (const l of e.lektionen) for (const m of `${l.titel} ${l.tipp || ""}`.match(/[က-႟]{2,}/g) || []) if (/[က-အ]/.test(m[0])) assert.ok(L.lesen(m) || /^.်$/.test(m), m);
+  assert.equal(L.pruefen({ v: 1, set: { tr: "auto" } }).set.tr, "immer"); assert.equal(L.pruefen({ v: 1, set: { tr: "auto", trNeu: true } }).set.tr, "auto");
 });
 test("Offline-Liste enthält jede Datei, die die Seite lädt", () => {
   const sw = fs.readFileSync(APP + "/sw.js", "utf8"), html = fs.readFileSync(APP + "/index.html", "utf8"), css = fs.readFileSync(APP + "/style.css", "utf8");

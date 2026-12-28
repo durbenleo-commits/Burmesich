@@ -36,9 +36,9 @@ addEventListener("storage", e => {
 /* ---------- Bausteine ---------- */
 const $ = s => document.querySelector(s), app = $("#app");
 const sicher = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const my = (t, c = "") => `<span class="my ${c}" lang="my">${t}</span>`;
-/* Burmesische Stellen in deutschem Text in der richtigen Schrift setzen */
-const text = t => t.replace(/[\u1000-\u109f]+(?: [\u1000-\u109f]+)*/g, m => my(m));
+const my = (t, c = "") => `<span class="my ${c}" lang="my">${LOGIK.silben(t).map(s => s.includes(" ") ? s.split(" ").map(x => `<span>${x}</span>`).join(" ") : `<span>${s}</span>`).join("<wbr>")}</span>`;
+/* Burmesische Stellen in deutschem Text in der richtigen Schrift setzen und die Umschrift danebenstellen */
+const text = t => t.replace(/[\u1000-\u109f]+(?: [\u1000-\u109f]+)*/g, m => { const tr = S.set.tr === "nie" ? "" : LOGIK.lesen(m); return my(m) + (tr ? ` <span class="tr">${tr}</span>` : ""); });
 const tage = n => `<b>${n}</b> ${n === 1 ? "Tag" : "Tage"} in Serie`;
 const TONBILD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>`;
 const tonBtn = (t, xl = "") => TON.hoerbar(t) ? `<button class="ton ${xl}" data-sprich="${t}" aria-label="Anhören">${TONBILD}</button>` : "";
@@ -59,8 +59,8 @@ const puppe = (c = "") => `<svg class="puppe ${c}" viewBox="0 0 100 120" aria-hi
 /* ---------- Seiten ---------- */
 let L = null; // laufende Lektion
 let D = null; // laufender Dialog
-const SEITEN = { lernen, ueben, woerter, pyit, ich, regeln };
-const TITEL = { lernen: "Lernen", ueben: "Üben", woerter: "Wörter", pyit: "Pyit", ich: "Fortschritt", regeln: "Regeln" };
+const SEITEN = { lernen, ueben, woerter, pyit, ich, regeln, alphabet, reinhoeren };
+const TITEL = { lernen: "Lernen", ueben: "Üben", woerter: "Wörter", pyit: "Pyit", ich: "Fortschritt", regeln: "Regeln", alphabet: "Alphabet", reinhoeren: "Reinhören" };
 function zeigen() {
   const h = location.hash.slice(1), seite = SEITEN[h] ? h : "lernen";
   if (h === "lektion" && S.cur) { L = L || {}; document.title = "Lektion · Burmesisch lernen"; aufgabe(); return; }
@@ -69,15 +69,17 @@ function zeigen() {
   TON.stopp(); TON.verwerfen();
   document.title = TITEL[seite] + " · Burmesisch lernen";
   app.className = ""; $("#nav").hidden = false;
-  const aktiv = seite === "regeln" ? "woerter" : seite;
+  const aktiv = { regeln: "woerter", alphabet: "lernen", reinhoeren: "ich" }[seite] || seite;
   document.querySelectorAll("#nav a").forEach(a => a.hash === "#" + aktiv ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   SEITEN[seite]();
 }
 addEventListener("hashchange", () => { zeigen(); scrollTo(0, 0); });
 function gehe(h) { if (location.hash === "#" + h) { zeigen(); scrollTo(0, 0); } else location.hash = h; }
 
+let spur = ""; // angezeigte Spur auf der Startseite, leer = die mit der nächsten Lektion
+const SPUREN = { abc: "Alphabet", wort: "Wörter und Sätze" };
 function lernen() {
-  const n = LOGIK.naechste(S), heute = S.tage[tag()] || 0, start = !LOGIK.punkte(S);
+  const n = LOGIK.naechste(S), sp = spur || (S.cur && LEK[S.cur.id] || n || LEKTIONEN[0]).einheit.spur, dranIn = LOGIK.naechsteIn(S, sp), heute = S.tage[tag()] || 0, start = !LOGIK.punkte(S);
   const rat = S.cur ? { text: S.cur.id === "ueben" ? "Deine Wiederholung wartet noch auf dich." : `Du warst mitten in „${LEK[S.cur.id].test ? LEK[S.cur.id].einheit.titel + ": Test" : LEK[S.cur.id].titel}“.`, knopf: "Fortsetzen", ziel: "weiter" } : HELFER.rat(S);
   app.innerHTML = `<div class="kopf"><div class="wrap"><div class="txt">
     <h1>${start ? "Burmesisch lernen" : heute >= S.set.ziel ? "Tagesziel geschafft" : "Weiter geht’s"}</h1>
@@ -86,10 +88,12 @@ function lernen() {
     <p class="spruch">${text(rat.text)}</p>
     <button class="btn" data-ziel="${rat.ziel}">${rat.knopf}</button>
   </div>${puppe("wackel")}</div></div>
-  <div class="wrap pfad">${KURS.map(e => {
+  <div class="wrap"><div class="spuren" role="group" aria-label="Was möchtest du lernen?">${Object.entries(SPUREN).map(([k, t]) => `<button data-spur="${k}" aria-pressed="${k === sp}"><b>${t}</b><small>${LOGIK.SPUR[k].filter(l => l.id in S.fertig).length} von ${LOGIK.SPUR[k].length}</small></button>`).join("")}</div>
+  ${sp === "abc" ? `<button class="btn zwei tafelknopf" data-gehe="alphabet">Alle Buchstaben anhören</button>` : LOGIK.wortOffen(S) ? "" : `<p class="notiz">Mach zuerst zwei Lektionen im Alphabet. Danach lernst du beides nebeneinander.</p>`}</div>
+  <div class="wrap pfad">${KURS.filter(e => e.spur === sp).map(e => {
     const ls = LEKTIONEN.filter(l => l.einheit === e), f = ls.filter(l => l.id in S.fertig).length;
     return `<section class="einheit"><header><h2>${e.titel}</h2><span>${f} von ${ls.length}</span></header><ol class="schritte">${ls.map(l => {
-      const fertig = l.id in S.fertig, auf = LOGIK.offen(S, l.id), dran = l === n, vorab = l.test && !LOGIK.themaFertig(S, e);
+      const fertig = l.id in S.fertig, auf = LOGIK.offen(S, l.id), dran = l === dranIn && auf, vorab = l.test && !LOGIK.themaFertig(S, e);
       const info = S.cur?.id === l.id ? "Angefangen, hier fortsetzen" : dran ? "Als Nächstes" : fertig ? `Geschafft, beste Runde ${S.fertig[l.id]} %` : !auf ? "Gesperrt" : vorab ? "Kannst du schon alles? Ab 80 % ist das Thema erledigt" : l.test ? "Alles aus diesem Thema gemischt" : `${l.ids.length} neue ${ITEMS[l.ids[0]].z ? "Zeichen" : "Wörter und Sätze"}`;
       return schritt(fertig ? "fertig" : auf ? "" : "zu", dran, auf ? `data-ziel="${l.id}"` : "disabled", vorab && auf ? "Thema überspringen" : l.titel, info);
     }).join("")}${DIALOGE.filter(d => d.nach === e.id).map(d => {
@@ -100,8 +104,42 @@ function lernen() {
 }
 const schritt = (art, dran, attr, titel, info) => `<li><button class="schritt ${art} ${dran ? "dran" : ""}" ${attr}>${puppe()}<span><b>${text(titel)}</b><small>${info}</small></span></button></li>`;
 
+/* Schultafel: alle Buchstaben zum Antippen und Anhören */
+function alphabet() {
+  const zeile = (id, titel) => `<section><h2>${titel}</h2><div class="abc">${LEK[id].ids.map(i => `<button data-sprich="${ITEMS[i].my}">${my(ITEMS[i].my)}<span class="tr">${ITEMS[i].tr}</span></button>`).join("")}</div></section>`;
+  app.innerHTML = `<div class="wrap seite"><button class="zurueck" data-gehe="lernen">Zurück zum Lernen</button><h1>Alphabet</h1>
+  <p>Tipp einen Buchstaben an, dann hörst du ihn. Darunter steht sein Name, mit dem man buchstabiert.</p>
+  <p class="notiz" id="buchstabe" role="status">Noch nichts angetippt.</p>
+  <section><h2>Die 33 Buchstaben</h2>${LOGIK.TAFEL.map(z => `<div class="abc">${z.map(b => `<button data-buchstabe="${b}">${my(b)}<span class="tr">${LOGIK.LAUT[b]}</span></button>`).join("")}</div>`).join("")}</section>
+  ${zeile("v1", "Vokale a, i, u")}${zeile("v2", "Vokale e, ä, ɔ, o")}${zeile("ton", "Die vier Töne")}${zeile("stopp", "Gestoppte Endungen")}${zeile("nasal", "Nasale Endungen")}${zeile("mittel", "Zusatzzeichen")}${zeile("eigen1", "Eigene Vokalzeichen")}</div>`;
+}
+const nameVon = b => { const n = LOGIK.NAMEN[b]; return n ? `Name: ${my(n[0])} <span class="tr">${n[1]}</span>, ${n[2]} ${tonBtn(n[0])}` : "Heißt so, wie er klingt."; };
+
+/* Prüfliste für jemanden mit Burmesisch als Muttersprache */
+const URTEIL = "burmesisch-reinhoeren";
+let urteile = {};
+try { urteile = JSON.parse(localStorage.getItem(URTEIL)) || {}; } catch { /* ohne Speicher */ }
+function reinhoeren() {
+  const alle = Object.values(ITEMS).filter((i, k, a) => TON.hoerbar(i.my) && a.findIndex(j => j.my === i.my) === k);
+  const erst = alle.filter(i => TON.unsicher(i.my)), rest = alle.filter(i => !erst.includes(i));
+  const liste = l => `<ul class="liste pruef">${l.map(i => `<li><span>${my(i.my)}<br><span class="tr">${i.tr}</span></span><span>${i.de}</span>${tonBtn(i.my)}<span class="urteil"><button data-urteil="gut" data-id="${i.id}" aria-pressed="${urteile[i.id] === "gut"}">Richtig</button><button data-urteil="falsch" data-id="${i.id}" aria-pressed="${urteile[i.id] === "falsch"}">Falsch</button></span></li>`).join("")}</ul>`;
+  app.innerHTML = `<div class="wrap seite"><button class="zurueck" data-gehe="ich">Zurück</button><h1>Reinhören</h1>
+  <p>Für jemanden mit Burmesisch als Muttersprache: Bitte anhören und sagen, ob Aussprache, Schrift und Bedeutung stimmen.</p>
+  <p class="burm" lang="my">နားထောင်ပြီး အသံထွက် မှန်မမှန် ပြောပေးပါ။</p>
+  <div class="reihe"><button class="btn" data-urteilkopie>Ergebnis kopieren</button></div><p role="status" id="meldung"></p>
+  ${erst.length ? `<section><h2>Zuerst bitte diese</h2><p>Hier war sich die automatische Prüfung unsicher.</p>${liste(erst)}</section>` : ""}
+  <details ${erst.length ? "" : "open"}><summary>Alle ${erst.length ? "übrigen " : ""}${rest.length} Einträge</summary>${liste(rest)}</details></div>`;
+}
+function urteilKopieren() {
+  const satz = w => Object.entries(urteile).filter(([i, u]) => u === w && ITEMS[i]).map(([i]) => `${ITEMS[i].my} (${ITEMS[i].tr}, ${ITEMS[i].de})`);
+  const f = satz("falsch"), hilf = document.createElement("textarea");
+  hilf.value = `Geprüft: ${Object.keys(urteile).length}, richtig: ${satz("gut").length}\nFalsch:\n${f.join("\n") || "keine"}`;
+  hilf.className = "kopie"; hilf.readOnly = true; hilf.setAttribute("aria-label", "Ergebnis zum Kopieren");
+  app.querySelector(".kopie")?.remove(); $("#meldung").before(hilf); kopieren(hilf, $("#meldung"), "Kopiert. Schick den Text an Claude, dann werden die falschen Einträge korrigiert.");
+}
+
 function ueben() {
-  const f = LOGIK.faellig(S), g = LOGIK.gelernt(S), w = LOGIK.schwach(S), z = g.filter(i => ITEMS[i].z), s = g.filter(LOGIK.schreibbar), saetze = g.filter(i => ITEMS[i].teile.length > 1), h = g.filter(i => TON.hoerbar(ITEMS[i].my) && ITEMS[i].gruppe !== "ziffern");
+  const f = LOGIK.faellig(S), g = LOGIK.gelernt(S), w = LOGIK.schwach(S), z = g.filter(i => ITEMS[i].z), s = g.filter(LOGIK.schreibbar), saetze = g.filter(i => ITEMS[i].teile.length > 1), h = g.filter(i => TON.pruefbar(ITEMS[i].my) && ITEMS[i].gruppe !== "ziffern");
   const karte = (art, titel, info, an) => `<button data-ziel="ueben:${art}" ${an ? "" : "disabled"}><b>${titel}</b><span>${info}</span></button>`;
   app.innerHTML = `<div class="wrap seite"><h1>Üben</h1>
   <p>${g.length ? "Was du gelernt hast, kommt in wachsenden Abständen zurück: nach 1, 2, 4, 8, 16 und 32 Tagen. Bei einem Fehler geht es wieder von vorn los." : "Hier wiederholst du, was du gelernt hast. Mach zuerst eine Lektion."}</p>
@@ -141,7 +179,7 @@ const UMSCHRIFT = [["la", "tief und lang", "Ohne Zeichen."], ["la:", "hoch und l
   ["e, ä", "geschlossen, offen", "e wie in „Reh“, ä wie in „Bär“."], ["o, ɔ", "geschlossen, offen", "o wie in „Boot“, ɔ wie in „Sonne“."], ["ə", "schwach", "Wie am Ende von „bitte“."], ["ey, ou, ai, au", "Gleitlaute", "ey wie im englischen „day“, ou wie in „go“, ai und au wie im Deutschen."],
   ["kh, ph, ht, hs", "mit Hauch", "ph ist ein gehauchtes p, kein f."], ["k, p, t", "ohne Hauch", "Wie im französischen „café“."], ["th, dh", "gelispelt", "Wie englisch „thin“ und „this“."], ["ky, gy", "weich", "Etwa wie „tj“ und „dj“."], ["n am Ende", "nasal", "Der Vokal klingt durch die Nase, das n selbst hört man kaum."]];
 function regeln() {
-  app.innerHTML = `<div class="wrap seite"><h1>Nachlesen</h1>
+  app.innerHTML = `<div class="wrap seite"><button class="zurueck" data-gehe="woerter">Zurück zu den Wörtern</button><h1>Nachlesen</h1>
   <section><h2>So liest du die Umschrift</h2><dl class="legende">${UMSCHRIFT.map(([a, b, c]) => `<div><dt>${a}</dt><dd><b>${b}</b> ${c}</dd></div>`).join("")}</dl>
   <p>Eine genormte Umschrift gibt es für Burmesisch nicht. Andere Bücher schreiben deshalb anders, auch der 30-Tage-Fahrplan. Verlass dich auf Dauer lieber auf die Schrift, sie zeigt die Töne eindeutig.</p></section>
   ${KURS.map(e => { const t = LEKTIONEN.filter(l => l.einheit === e && l.tipp); return t.length ? `<section><h2>${e.titel}</h2>${t.map(l => `<div class="notiz"><h3>${text(l.titel)}</h3><p>${text(l.tipp)}</p></div>`).join("")}</section>` : ""; }).join("")}
@@ -164,16 +202,17 @@ function ich() {
   }).join("")}</div>
   <p class="tr">Ein Lerntag endet erst um 4 Uhr morgens. Einmal in sieben Tagen darfst du aussetzen, ohne dass die Serie reißt.</p></section>
   <section><h2>Aussprache</h2>
-  ${auf ? `<p>${namen.length} Zeichen und Wörter sind von Menschen eingesprochen. Beim ersten Anhören lädt die App sie von Wikimedia Commons, danach gehen sie auch offline.</p>` : ""}
-  ${TON.stimme ? `<p>${auf ? "Alles andere liest" : "Es liest"} die burmesische Stimme deines Geräts vor. Sie ist computererzeugt, deshalb für die Töne zusätzlich Muttersprachler anhören.</p><div class="reihe"><button class="btn zwei" data-sprich="နေကောင်းလား">Stimme testen</button></div>`
-    : `<p>Für ${auf ? "ganze Sätze" : "Hörübungen"} braucht die App eine burmesische Stimme, und dein Browser meldet keine. Auf Android kannst du die Sprachausgabe <a href="https://play.google.com/store/apps/details?id=org.saomaicenter.myanmartts" target="_blank" rel="noopener">SM Myanmar TTS</a> installieren und in den Android-Einstellungen unter „Text-in-Sprache-Ausgabe“ als bevorzugtes Modul wählen. Danach die App neu öffnen. Ob das klappt, hängt vom Gerät ab.</p>`}
+  ${TON.dateien ? `<p>Alle Wörter und Sätze liest dir eine Computerstimme vor, auch offline. Bei einzelnen Silben ist die Tonhöhe nachträglich angepasst. Sie kann trotzdem danebenliegen, besonders bei kurzen Silben. Hör dir Wichtiges deshalb zusätzlich bei Muttersprachlern an, zum Beispiel auf <a href="https://forvo.com/languages/my/" target="_blank" rel="noopener">Forvo</a>.</p>` : ""}
+  ${auf ? `<p>${namen.length} Zeichen und Wörter sind von Menschen eingesprochen. Die lädt die App beim ersten Anhören von Wikimedia Commons.</p>` : ""}
+  <div class="reihe"><button class="btn zwei" data-sprich="နေကောင်းလား">Ton testen</button></div>
   ${feld("ton", "Burmesisch vorlesen", "", haken("ton"))}
+  <div class="reihe"><button class="btn zwei" data-gehe="reinhoeren">Von Muttersprachlern prüfen lassen</button></div>
   ${feld("tempo", "Sprechtempo", "", wahl("tempo", [[0.6, "Langsam"], [0.8, "Etwas langsamer"], [1, "Normal"]]))}</section>
   <section><h2>Mikrofon</h2><p>Bei neuen Wörtern kannst du dich selbst aufnehmen und mit dem Original vergleichen. Die Aufnahme bleibt auf deinem Gerät und wird nicht gespeichert. Bewerten kann die App sie nicht.</p>
   <div class="reihe"><button class="btn zwei" data-aufnahme>Mikrofon testen</button></div><div class="mikro" role="status"></div></section>
   <section><h2>Einstellungen</h2>
   ${feld("ziel", "Tagesziel", "Eine Lektion bringt 10 bis 15 Punkte.", wahl("ziel", [[15, "15 Punkte"], [30, "30 Punkte"], [60, "60 Punkte"]]))}
-  ${feld("tr", "Umschrift in Fragen", "Automatisch blendet sie bei Wörtern aus, die du schon gut kannst.", wahl("tr", [["auto", "Automatisch"], ["immer", "Immer"], ["nie", "Nie"]]))}
+  ${feld("tr", "Umschrift anzeigen", "Automatisch blendet sie bei Wörtern aus, die du schon gut kannst. Beim Üben einzelner Zeichen fehlt sie immer, weil sie dort die Lösung ist.", wahl("tr", [["immer", "Immer"], ["auto", "Automatisch"], ["nie", "Nie"]]))}
   ${feld("klang", "Töne bei richtig und falsch", "", haken("klang"))}
   ${feld("frei", "Alles freischalten", "Öffnet jede Lektion und jeden Dialog sofort.", haken("frei"))}
   ${installieren ? `<div class="reihe"><button class="btn" id="install">Als App installieren</button></div>` : ""}</section>
@@ -184,6 +223,7 @@ function ich() {
   <p role="status" id="meldung">${speicherOk ? "" : "Dieser Browser speichert nichts. Dein Fortschritt geht beim Schließen verloren."}</p></section>
   <section><h2>Zum Inhalt</h2><p>Der Kurs wurde mit Claude erstellt. Einzelne Wörter sind mit Wiktionary abgeglichen, ganze Sätze hat noch kein Muttersprachler geprüft.</p>
   <p><a href="https://durbenleo-commits.github.io/Burmesich/" target="_blank" rel="noopener">Zum 30-Tage-Fahrplan</a></p>
+  <p class="tr">Computerstimme: vorab erzeugt mit <a href="https://huggingface.co/openbmb/VoxCPM2" target="_blank" rel="noopener">VoxCPM2</a> von OpenBMB, <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a>. Es spricht kein echter Mensch.</p>
   ${auf ? `<details><summary>Sprecher und Lizenzen der Aufnahmen</summary><ul class="quellen">${namen.map(([w, [pfad, wer, liz]]) => `<li>${my(w)} <a href="https://commons.wikimedia.org/wiki/File:${pfad.split("/").pop()}" target="_blank" rel="noopener">${wer}</a>, ${LIZENZ[liz] ? `<a href="${LIZENZ[liz]}" target="_blank" rel="noopener">${liz}</a>` : liz}</li>`).join("")}</ul></details>` : ""}</section></div>`;
   $("#export").onclick = () => {
     $("#code").value = btoa(unescape(encodeURIComponent(JSON.stringify({ ...S, cur: null, chat: [] }))));
@@ -314,12 +354,14 @@ function starten(id, q) {
 }
 function ziel(z) {
   if (z === "weiter") { L = {}; return gehe("lektion"); }
-  if (z.startsWith("ueben:")) return starten("ueben", LOGIK.uebungBauen(S, z.slice(6), TON.hoerbar));
-  starten(z, LOGIK.lektionBauen(S, LEK[z], TON.hoerbar));
+  if (z.startsWith("ueben:")) return starten("ueben", LOGIK.uebungBauen(S, z.slice(6), TON.pruefbar));
+  starten(z, LOGIK.lektionBauen(S, LEK[z], TON.pruefbar));
 }
 const trZeigen = id => S.set.tr === "immer" || S.set.tr === "auto" && (S.srs[id]?.b || 0) < 3;
+/* Bei Schriftzeichen und Tönen wäre die Umschrift schon die Lösung. */
+const trDarf = it => !it.z || it.gruppe === "ziffern";
 const balken = x => `<div class="balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(x * 100)}"><i style="width:${x * 100}%"></i></div>`;
-const bedeutung = it => `${my(it.my)} <span class="tr">${it.tr}</span>${it.de !== it.tr ? " = " + it.de : ""}`;
+const bedeutung = it => `${my(it.my)} <span class="tr">${it.tr}</span>${it.de !== it.tr ? " = " + (it.z ? it.de.replace(it.tr, "").replace(/[()]/g, "").trim() || it.de : it.de) : ""}`;
 function aufgabe() {
   const c = S.cur, x = c.q[c.i], it = ITEMS[x.id];
   TON.verwerfen();
@@ -329,22 +371,22 @@ function aufgabe() {
   if (x.t === "tipp") {
     h = `<div class="frage tipp">${puppe("wackel")}</div><h2 tabindex="-1">Kurz erklärt</h2><p class="notiz">${text(LEK[x.id].tipp)}</p>`; unten = weiter;
   } else if (x.t === "neu") {
-    const ton = tonBtn(it.my);
+    const ton = tonBtn(it.my) + (TON.hoerbar(it.my) && TON.computer(it.my) ? `<small class="tr">Computerstimme${TON.unsicher(it.my) ? ", hier unsicher" : ""}</small>` : "");
     h = `<h2 tabindex="-1">${it.z ? "Neues Zeichen" : it.teile.length > 1 ? "Neuer Satz" : "Neues Wort"}</h2><div class="frage">${my(it.my, "gross " + (it.z ? "kurz" : ""))}<span class="tr">${it.tr}</span>${it.de !== it.tr ? `<span class="de">${it.de}</span>` : ""}</div>
-      <div class="reihe mitte">${ton}<button class="btn zwei" data-aufnahme>Selbst einsprechen</button></div><div class="mikro" role="status"></div>${it.notiz ? `<p class="notiz">${text(it.notiz)}</p>` : ""}`;
+      <div class="reihe mitte">${ton}<button class="btn zwei" data-aufnahme>Selbst einsprechen</button></div><div class="mikro" role="status"></div>${it.notiz ? `<p class="notiz">${text(it.notiz)}</p>` : ""}${it.gruppe === "zeichen" && it.my.length === 1 && LOGIK.LAUT[it.my] ? `<p class="notiz">${nameVon(it.my)}</p>` : ""}`;
     unten = weiter; TON.sprich(it.my);
   } else if (x.t === "mc") {
     const q = x.q === "au" && (L.still || !TON.hoerbar(it.my)) ? (x.a === "my" ? "de" : "my") : x.q;
     const titel = q === "au" ? "Was hörst du?" : it.gruppe === "ton" ? (q === "my" ? "Welcher Ton ist das?" : "Welche Silbe hat diesen Ton?") : it.gruppe === "ziffern" ? "Welche Ziffer ist das?" : it.z ? (q === "my" ? "Wie liest man das?" : "Welches Zeichen klingt so?") : q === "my" ? "Was heißt das?" : "Wie sagt man das auf Burmesisch?";
     const lang = x.o.some(i => (x.a === "my" ? ITEMS[i].my : ITEMS[i].de).length > 20);
-    h = `<h2 tabindex="-1">${titel}</h2><div class="frage">${q === "au" ? tonBtn(it.my, "xl") : q === "my" ? my(it.my, "gross " + (it.z ? "kurz" : "")) + (!it.z && trZeigen(x.id) ? `<span class="tr">${it.tr}</span>` : "") + (it.z ? "" : tonBtn(it.my)) : `<span class="de">${it.de}</span>`}</div>
-      <div class="wahl ${lang ? "lang" : ""}">${x.o.map(i => `<button class="opt ${it.z ? "z" : ""}" data-opt="${i}">${x.a === "my" ? my(ITEMS[i].my) + (!it.z && trZeigen(i) && q !== "au" ? `<span class="tr">${ITEMS[i].tr}</span>` : "") : ITEMS[i].de}</button>`).join("")}</div>
+    h = `<h2 tabindex="-1">${titel}</h2><div class="frage">${q === "au" ? tonBtn(it.my, "xl") : q === "my" ? my(it.my, "gross " + (it.z ? "kurz" : "")) + (trDarf(it) && trZeigen(x.id) ? `<span class="tr">${it.tr}</span>` : "") + (it.z ? "" : tonBtn(it.my)) : `<span class="de">${it.de}</span>`}</div>
+      <div class="wahl ${lang ? "lang" : ""}">${x.o.map(i => `<button class="opt ${it.z ? "z" : ""}" data-opt="${i}">${x.a === "my" ? my(ITEMS[i].my) + (trDarf(it) && trZeigen(i) && q !== "au" ? `<span class="tr">${ITEMS[i].tr}</span>` : "") : ITEMS[i].de}</button>`).join("")}</div>
       ${q === "au" ? `<button class="link" data-still>Ich kann gerade nichts hören</button>` : ""}`;
     if (q === "au") TON.sprich(it.my);
   } else if (x.t === "paare") {
     L.offen = x.ids.length; L.wahl = null; L.fehl = [];
     const li = mische(x.ids), re = mische(x.ids);
-    h = `<h2 tabindex="-1">Finde die Paare</h2><div class="paare">${li.map((a, k) => `<button class="opt" data-paar="my" data-id="${a}">${my(ITEMS[a].my)}</button><button class="opt" data-paar="de" data-id="${re[k]}">${ITEMS[re[k]].de}</button>`).join("")}</div>`;
+    h = `<h2 tabindex="-1">Finde die Paare</h2><div class="paare">${li.map((a, k) => `<button class="opt" data-paar="my" data-id="${a}">${my(ITEMS[a].my)}${trDarf(ITEMS[a]) && trZeigen(a) ? `<span class="tr">${ITEMS[a].tr}</span>` : ""}</button><button class="opt" data-paar="de" data-id="${re[k]}">${ITEMS[re[k]].de}</button>`).join("")}</div>`;
   } else if (x.t === "schreib") {
     h = `<h2 tabindex="-1">Fahre das Zeichen nach</h2><p class="mitteltext">${it.tr}. Die Reihenfolge der Striche prüft die App nicht.</p><div class="tafel"><canvas id="tafel" aria-label="Schreibfläche für ${it.tr}"></canvas></div>
       <div class="reihe mitte"><button class="btn zwei" data-wischen>Neu anfangen</button><button class="btn zwei" data-weiter>Überspringen</button></div>`;
@@ -354,11 +396,34 @@ function aufgabe() {
     h = `<h2 tabindex="-1">Baue den Satz</h2><div class="frage"><span class="de">${it.de}</span></div><div class="satz" id="satz" role="group" aria-label="Dein Satz"></div><div class="teile" id="teile" role="group" aria-label="Bausteine"></div>`;
     unten = `<button class="btn" data-pruefen disabled>Prüfen</button>`;
   }
-  app.innerHTML = `<div class="lek"><header class="wrap"><button class="zu-btn" data-raus aria-label="Lektion unterbrechen">×</button>${balken(c.i / c.q.length)}</header>
+  app.innerHTML = `<div class="lek"><header class="wrap"><button class="zu-btn" data-raus aria-label="Lektion unterbrechen">×</button>${balken(c.i / c.q.length)}<button class="zurueck" data-vorige ${c.i ? "" : "disabled"}>Zurück</button></header>
     <div class="aufgabe">${h}</div><div class="fuss" id="fuss" ${unten ? "" : "hidden"}><div class="wrap" aria-live="polite">${unten}</div></div></div>`;
   $(".aufgabe h2").focus({ preventScroll: true });
   if (x.t === "bau") teileMalen();
   if (x.t === "schreib") tafelBauen(it.my);
+}
+/* Zurückblättern: Frühere Aufgaben kann man ansehen, aber nicht neu beantworten. So zählt nichts doppelt. */
+function vorige() {
+  const c = S.cur;
+  if (L.schau === undefined) { L.schau = L.gezaehlt ? c.i - 1 : c.i; L.beantwortet = L.zu; }
+  if (L.schau > 0) { L.schau--; rueckschau(); }
+}
+function naechste() {
+  const c = S.cur, jetzt = L.gezaehlt ? c.i - 1 : c.i;
+  L.schau++;
+  if (L.schau < jetzt) return rueckschau();
+  const fertig = L.beantwortet; L.schau = undefined;
+  if (fertig) weiter(); else { aufgabe(); scrollTo(0, 0); }
+}
+function rueckschau() {
+  const c = S.cur, x = c.q[L.schau], it = ITEMS[x.id];
+  TON.stopp(); TON.verwerfen(); L.zu = true;
+  const karte = x.t === "tipp" ? `<p class="notiz">${text(LEK[x.id].tipp)}</p>`
+    : x.t === "paare" ? `<ul class="liste">${x.ids.map(i => ITEMS[i]).map(i => `<li><span>${my(i.my)}<br><span class="tr">${i.tr}</span></span><span>${i.de}</span>${tonBtn(i.my)}</li>`).join("")}</ul>`
+    : `<div class="frage">${my(it.my, "gross " + (it.z ? "kurz" : ""))}<span class="tr">${it.tr}</span>${it.de !== it.tr ? `<span class="de">${it.de}</span>` : ""}</div><div class="reihe mitte">${tonBtn(it.my)}</div>${it.notiz ? `<p class="notiz">${text(it.notiz)}</p>` : ""}`;
+  app.innerHTML = `<div class="lek"><header class="wrap"><button class="zu-btn" data-raus aria-label="Lektion unterbrechen">×</button>${balken(L.schau / c.q.length)}<button class="zurueck" data-vorige ${L.schau ? "" : "disabled"}>Zurück</button></header>
+    <div class="aufgabe"><h2 tabindex="-1">Noch einmal ansehen</h2>${karte}</div><div class="fuss"><div class="wrap"><button class="btn" data-vor>Weiter</button></div></div></div>`;
+  $(".aufgabe h2").focus({ preventScroll: true }); scrollTo(0, 0);
 }
 function teileMalen() {
   const t = L.x.teile, stein = (i, w) => `<button class="opt" data-${w}="${i}">${my(t[i][0])}<span class="tr">${t[i][1]}</span></button>`;
@@ -491,6 +556,19 @@ document.addEventListener("click", ev => {
   if (d.gehe) return gehe(d.gehe);
   if (d.frage) return kiLauf ? undefined : festeFrage(d.frage);
   if (d.kifrage) return void kiFragen(KIFRAGEN[d.kifrage]);
+  if (d.spur) { spur = d.spur; lernen(); return $(`[data-spur=${spur}]`).focus(); }
+  if (d.buchstabe) {
+    const n = LOGIK.NAMEN[d.buchstabe];
+    // Der Name beginnt mit dem Laut und ist deutlicher als die sehr kurze Silbe allein.
+    TON.sprich(n && TON.computer(d.buchstabe) ? n[0] : d.buchstabe);
+    $("#buchstabe").innerHTML = `${my(d.buchstabe)} <b>${LOGIK.LAUT[d.buchstabe]}</b> ${nameVon(d.buchstabe)}`; return;
+  }
+  if (d.urteil) {
+    if (urteile[d.id] === d.urteil) delete urteile[d.id]; else urteile[d.id] = d.urteil;
+    try { localStorage.setItem(URTEIL, JSON.stringify(urteile)); } catch { /* nur für diesen Besuch */ }
+    return b.parentElement.querySelectorAll("[data-urteil]").forEach(x => x.setAttribute("aria-pressed", urteile[d.id] === x.dataset.urteil));
+  }
+  if ("urteilkopie" in d) return urteilKopieren();
   if ("heim" in d || "raus" in d) return gehe("lernen");
   if (D) {
     if ("dialogweiter" in d) { D.i++; dialogZeigen(); }
@@ -501,6 +579,8 @@ document.addEventListener("click", ev => {
   if ("aufnahme" in d) return void aufnahme(b);
   if ("eigene" in d) return TON.eigeneSpielen();
   if (!L) return;
+  if ("vorige" in d) return vorige();
+  if ("vor" in d) return naechste();
   if ("weiter" in d) return weiter();
   if (L.zu) return;
   if ("still" in d) { L.still = true; TON.stopp(); return aufgabe(); }

@@ -10,6 +10,18 @@ const TON = (function () {
   const wort = t => ZIFFER[t] || t;
   const hatAufnahme = t => aufnahmen && !!AUFNAHMEN[wort(t)] && !kaputt.has(wort(t));
 
+  /* Mitgelieferte Computerstimme aus stimme.js: Wort -> MP3 als Base64. KLANG nennt gleich klingende Schreibungen. */
+  const laut = t => typeof STIMME === "undefined" || STIMME[t] ? t : KLANG[t] || t;
+  const hatDatei = t => typeof STIMME !== "undefined" && typeof STIMME[laut(t)] === "string" && !kaputt.has("s:" + laut(t));
+  /* Die Spracherkennung hat diese Datei nicht verstanden: vorlesen ja, als Hörfrage nein */
+  const unsicher = t => !hatAufnahme(t) && hatDatei(t) && UNSICHER.includes(laut(t));
+  function dateiUrl(t) {
+    t = laut(t);
+    const k = "s:" + t;
+    if (!urls.has(k)) urls.set(k, URL.createObjectURL(new Blob([Uint8Array.from(atob(STIMME[t]), c => c.charCodeAt(0))], { type: "audio/mpeg" })));
+    return urls.get(k);
+  }
+
   function stimmeSuchen() {
     try { stimme = speechSynthesis.getVoices().find(v => /^my([-_]|$)/i.test(v.lang)) || null; } catch { stimme = null; }
   }
@@ -45,22 +57,24 @@ const TON = (function () {
     u.voice = stimme; u.lang = "my-MM"; u.rate = tempo;
     speechSynthesis.speak(u);
   }
-  async function sprich(t) {
+  /* Reihenfolge: Mensch, mitgelieferte Computerstimme, Gerätestimme */
+  async function sprich(t, ohneMensch) {
     if (!an) return;
     stopp();
     const ich = lauf;
-    if (!hatAufnahme(t)) return vorlesen(t);
+    const mensch = !ohneMensch && hatAufnahme(t);
+    if (!mensch && !hatDatei(t)) return vorlesen(t);
     try {
-      const u = await holen(t);
+      const u = mensch ? await holen(t) : dateiUrl(t);
       if (ich !== lauf) return;
       spieler = spieler || new Audio();
-      spieler.src = u; spieler.playbackRate = tempo < 0.7 ? 0.75 : 1;
+      spieler.src = u; spieler.playbackRate = tempo < 0.7 ? 0.75 : tempo > 0.9 ? 1.2 : 1;
       await spieler.play();
     } catch (e) {
       // Abgebrochen oder vom Browser ohne Tipp gesperrt: Die Aufnahme selbst ist in Ordnung.
       if (e.name === "AbortError" || e.name === "NotAllowedError") return;
-      if (navigator.onLine !== false) kaputt.add(wort(t));
-      if (ich === lauf) vorlesen(t);
+      if (!mensch) kaputt.add("s:" + laut(t)); else if (navigator.onLine !== false) kaputt.add(wort(t));
+      if (ich === lauf) sprich(t, true);
     }
   }
 
@@ -110,10 +124,14 @@ const TON = (function () {
 
   return {
     sprich, stopp, klang, aufnehmen, eigeneSetzen, aufnahmeEnde, verwerfen, eigeneSpielen,
-    hoerbar: t => an && (hatAufnahme(t) || !!stimme),
+    hoerbar: t => an && (hatAufnahme(t) || hatDatei(t) || !!stimme),
+    unsicher, laut,
+    pruefbar: t => TON.hoerbar(t) && !unsicher(t),
     vorladen: liste => { if (an) liste.filter(hatAufnahme).forEach(t => holen(t).catch(() => { /* beim Abspielen neu versuchen */ })); },
     einstellen: s => { an = s.ton; tempo = s.tempo; },
+    geladen: () => beiWechsel.forEach(f => f()),
     beiWechsel: f => beiWechsel.push(f),
+    computer: t => !hatAufnahme(t), get dateien() { return typeof STIMME !== "undefined"; },
     get stimme() { return !!stimme; }, get aufnahmen() { return aufnahmen; }, set aufnahmen(x) { aufnahmen = x; }
   };
 })();

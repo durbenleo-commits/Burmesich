@@ -18,7 +18,7 @@ const HELFER = (function (LOGIK) {
   function rat(s) {
     const f = LOGIK.faellig(s).length, heute = s.tage[LOGIK.tag()] || 0, n = LOGIK.naechste(s), w = LOGIK.schwach(s), p = pause(s), serie = LOGIK.serie(s);
     const weiter = n ? { knopf: "Nächste Lektion", ziel: n.id } : { knopf: "Frei üben", ziel: "ueben:frei" };
-    if (!LOGIK.punkte(s)) return { text: "Ich bin Pyit. Wirft man mich um, stehe ich wieder auf, und so lernst du hier auch. Die erste Lektion hat vier Wörter.", knopf: "Los geht’s", ziel: n.id };
+    if (!LOGIK.punkte(s)) return { text: "Ich bin Pyit. Wirft man mich um, stehe ich wieder auf, und so lernst du hier auch. Wir fangen mit vier Buchstaben an. Nach zwei Lektionen kommen die ersten Wörter dazu.", knopf: "Los geht’s", ziel: n.id };
     if (p >= 3) return { text: `${p} Tage Pause, und jetzt bist du wieder da. Fang klein an: Eine kurze Wiederholung reicht für heute.`, knopf: f ? "Wiederholen" : weiter.knopf, ziel: f ? "ueben:faellig" : weiter.ziel };
     if (heute >= s.set.ziel) return { text: f >= 5 ? `${f} Einträge sind noch fällig, die laufen aber nicht weg.` : "Für heute darfst du aufhören, Abstand hilft beim Behalten.", knopf: f ? "Trotzdem wiederholen" : "Trotzdem weiter", ziel: f ? "ueben:faellig" : weiter.ziel };
     if (f >= 8) return { text: `${f} Einträge sind heute fällig. Mach die zuerst, sonst wächst der Berg und Neues bleibt schlechter hängen.`, knopf: "Wiederholen", ziel: "ueben:faellig" };

@@ -1,5 +1,24 @@
 # Änderungen an der Lern-App
 
+## 1.3 (Dezember 2026)
+
+- Vollständiges Alphabet als eigene Spur: alle 33 Buchstaben, Vokal- und Zusatzzeichen, Endungen, eigene Vokalzeichen, Kurzzeichen, gestapelte Buchstaben und die Buchstabennamen zum Buchstabieren
+- Thema „Leicht zu verwechseln“ mit Lautvergleichen, zum Beispiel s, gehauchtes s, sch und th
+- Einstieg über das Alphabet. Nach zwei Lektionen laufen Alphabet und Wörter nebeneinander. Wer schon Wörter gelernt hat, behält sie offen
+- Buchstabentafel zum Antippen und Anhören
+- Prüfliste „Reinhören“ für Muttersprachler, mit den unsichersten Sprachdateien zuerst
+- Dateien, die die Spracherkennung nicht verstanden hat, kommen nicht als Hörfrage vor
+- Behoben: Die Umschrift der Buchstaben zeigte den kurzen, knarrenden Ton nicht (`ka.` statt `ka`), und ဲ sowie ော fehlte der hohe Ton
+
+## 1.2 (Dezember 2026)
+
+- Eine mitgelieferte Computerstimme liest alle Wörter und Sätze vor, auch offline und in der Claude-Fassung
+- Umschrift steht überall bei der burmesischen Schrift, außer wo sie die Lösung verraten würde
+- Zurück-Knopf in Lektionen. Frühere Aufgaben kann man ansehen, aber nicht neu beantworten, damit nichts doppelt zählt
+- Zeilen brechen nur noch zwischen Silben um
+
+**Stimme:** `app/stimme.js` ist mit VoxCPM2 von OpenBMB erzeugt (Apache 2.0). Das zuerst getestete Modell MMS-TTS war laut Spracherkennung bei kurzen Wörtern deutlich schlechter verständlich.
+
 ## 1.1 (Dezember 2026)
 
 - Mikrofon-Test unter „Ich“
@@ -26,4 +45,4 @@
 ### Noch offen
 
 - Kein Muttersprachler hat Sätze, Umschrift und Aufnahmen geprüft.
-- Ganze Sätze sind nur mit einer burmesischen Gerätestimme hörbar.
+- Die Computerstimme kann bei Tönen und kurzen Silben falschliegen.

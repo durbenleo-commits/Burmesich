@@ -1,15 +1,16 @@
 "use strict";
 /* Reine Lernlogik ohne Oberfläche. Läuft im Browser und in den Tests (Node). */
-const LOGIK = (function (KURS, DIALOGE) {
+const LOGIK = (function (KURS, DIALOGE, LESEN, TAFEL) {
   /* ---------- Kurs aufbereiten ---------- */
   const ITEMS = Object.create(null), LEKTIONEN = []; // ohne Prototyp, damit "constructor" kein Eintrag ist
   const zerlegen = roh => roh.split("|").map(t => t.split("="));
   const satz = roh => { const t = zerlegen(roh); return { teile: t, my: t.map(x => x[0]).join(" "), tr: t.map(x => x[1]).join(" ") }; };
   for (const e of KURS) {
+    e.spur = e.spur || (e.typ === "z" ? "abc" : "wort");
     for (const l of e.lektionen) {
       const z = (l.typ || e.typ) === "z";
       // Falsche Antworten kommen aus derselben Gruppe, damit sie plausibel sind.
-      const gruppe = l.id === "ton" ? "ton" : l.id.startsWith("ziffern") ? "ziffern" : z ? "zeichen" : "wort";
+      const gruppe = l.id === "ton" ? "ton" : e.id === "laute" ? "laut" : l.id.startsWith("ziffern") ? "ziffern" : z ? "zeichen" : "wort";
       const ids = l.w.map(([roh, de, notiz]) => {
         const s = satz(roh), id = l.id + ":" + s.my;
         ITEMS[id] = { id, z, gruppe, de, notiz, ...s, lek: l.id };
@@ -22,6 +23,12 @@ const LOGIK = (function (KURS, DIALOGE) {
   const LEK = Object.assign(Object.create(null), Object.fromEntries(LEKTIONEN.map(l => [l.id, l])));
   const DIALOG = Object.assign(Object.create(null), Object.fromEntries(DIALOGE.map(d => [d.id, d])));
 
+  /* Umschrift zu einem burmesischen Wort aus einer Erklärung, "" wenn es keine gibt (etwa bei losen Vokalzeichen) */
+  const UMSCHRIFT = Object.assign(Object.create(null), Object.fromEntries(Object.values(ITEMS).flatMap(i => [...i.teile, [i.my, i.tr]])), LESEN);
+  const lesen = t => { const l = UMSCHRIFT[t] ? [UMSCHRIFT[t]] : t.split(" ").map(x => UMSCHRIFT[x]); return l.every(Boolean) ? l.join(" ") : ""; };
+  /* Zerlegt Burmesisch in Silben. Nur dazwischen darf eine Zeile umbrechen. */
+  const silben = t => t.replace(/([\u1000-\u102a\u103f-\u1049])(?!\u1037?[\u103a\u1039])/g, (m, b, i) => i && t[i - 1] !== "\u1039" && t[i - 1] !== " " ? "\u200b" + b : b).split("\u200b");
+
   /* ---------- Tage: ein Lerntag endet erst um 4 Uhr, damit Spätdienste zählen ---------- */
   const p2 = n => String(n).padStart(2, "0");
   let uhr = () => Date.now();
@@ -31,7 +38,7 @@ const LOGIK = (function (KURS, DIALOGE) {
   }
 
   /* ---------- Lernstand ---------- */
-  const leer = () => ({ v: 1, tage: {}, fertig: {}, srs: {}, cur: null, chat: [], set: { ziel: 30, tr: "auto", ton: true, klang: true, frei: false, tempo: 0.8, t: 0 } });
+  const leer = () => ({ v: 1, tage: {}, fertig: {}, srs: {}, cur: null, chat: [], set: { ziel: 30, tr: "immer", trNeu: true, ton: true, klang: true, frei: false, tempo: 0.8, t: 0 } });
   const zahl = x => Number.isFinite(x) && x >= 0, datum = x => /^\d{4}-\d\d-\d\d$/.test(x);
   /* Übernimmt nur bekannte Felder, damit auch ein eingefügter Sicherungscode nichts kaputt macht. */
   function pruefen(d) {
@@ -43,7 +50,8 @@ const LOGIK = (function (KURS, DIALOGE) {
       if (ITEMS[k] && x && zahl(x.b) && datum(x.f)) s.srs[k] = { b: Math.min(Math.round(x.b), 6), f: x.f, x: zahl(x.x) ? x.x : 0, t: zahl(x.t) ? x.t : 0 };
     const e = d.set || {};
     if ([15, 30, 60].includes(e.ziel)) s.set.ziel = e.ziel;
-    if (["auto", "immer", "nie"].includes(e.tr)) s.set.tr = e.tr;
+    // Bis Fassung 1.1 war "auto" voreingestellt. Alte Stände bekommen einmal die neue Voreinstellung "immer".
+    if (e.trNeu === true && ["auto", "immer", "nie"].includes(e.tr)) s.set.tr = e.tr;
     if ([0.6, 0.8, 1].includes(e.tempo)) s.set.tempo = e.tempo;
     if (zahl(e.t)) s.set.t = e.t;
     for (const k of ["ton", "klang", "frei"]) if (typeof e[k] === "boolean") s.set[k] = e[k];
@@ -97,14 +105,25 @@ const LOGIK = (function (KURS, DIALOGE) {
 
   /* ---------- Freischaltung ---------- */
   const themaFertig = (s, e) => LEKTIONEN.filter(l => l.einheit === e && !l.test).every(l => l.id in s.fertig);
+  /* Zwei Spuren laufen nebeneinander: Alphabet ("abc") sowie Wörter und Sätze ("wort"). */
+  const SPUR = { abc: LEKTIONEN.filter(l => l.einheit.spur === "abc"), wort: LEKTIONEN.filter(l => l.einheit.spur === "wort") };
+  /* Der Einstieg ist das Alphabet. Nach zwei Lektionen kommen Wörter dazu, wer schon Wörter gelernt hat, behält sie. */
+  const EINSTIEG = SPUR.abc.slice(0, 2).map(l => l.id);
+  const wortOffen = s => s.set.frei || EINSTIEG.every(i => i in s.fertig) || SPUR.wort.some(l => l.id in s.fertig);
   function offen(s, id) {
-    const i = LEKTIONEN.findIndex(l => l.id === id), l = LEKTIONEN[i];
+    const l = LEK[id], spur = SPUR[l.einheit.spur], i = spur.indexOf(l);
     if (s.set.frei || id in s.fertig) return true;
+    if (l.einheit.spur === "wort" && !wortOffen(s)) return false;
     // Den Test darf man sofort machen, wenn das Thema dran ist: So lässt sich Bekanntes überspringen.
-    const vor = l.test ? LEKTIONEN.findIndex(x => x.einheit === l.einheit) : i;
-    return vor === 0 || LEKTIONEN[vor - 1].id in s.fertig || LEKTIONEN[vor].id in s.fertig;
+    const vor = l.test ? spur.findIndex(x => x.einheit === l.einheit) : i;
+    return vor === 0 || spur[vor - 1].id in s.fertig || spur[vor].id in s.fertig;
   }
-  const naechste = s => LEKTIONEN.find(l => !(l.id in s.fertig));
+  const naechsteIn = (s, spur) => SPUR[spur].find(l => !(l.id in s.fertig));
+  /* Schlägt abwechselnd vor: immer die Spur, in der bisher weniger geschafft ist. */
+  function naechste(s) {
+    const a = naechsteIn(s, "abc"), w = naechsteIn(s, "wort"), n = k => SPUR[k].filter(l => l.id in s.fertig).length;
+    return !a || !w ? a || w : wortOffen(s) && n("wort") < n("abc") - 1 ? w : a;
+  }
   const dialogOffen = (s, d) => s.set.frei || d.id in s.fertig || themaFertig(s, KURS.find(e => e.id === d.nach));
 
   /* ---------- Aufgaben ---------- */
@@ -126,6 +145,9 @@ const LOGIK = (function (KURS, DIALOGE) {
       .filter(t => !da.has(t[0]) && da.add(t[0])).slice(0, x.teile.length > 3 ? 1 : 2);
     return { t: "bau", id, teile: mische([...x.teile, ...fremd]) };
   }
+  /* Buchstabe -> [Name, Umschrift, Bedeutung]. Die Namen kommen aus den Lektionen zum Buchstabieren. */
+  const NAMEN = Object.fromEntries(Object.values(ITEMS).filter(i => /^name\d/.test(i.lek)).map(i => [i.my[0], [i.my, i.tr, i.de]]));
+  const LAUT = Object.fromEntries(TAFEL.flat().map(b => [b, Object.values(ITEMS).find(i => i.z && i.my === b).tr]));
   const schreibbar = id => ITEMS[id].gruppe === "zeichen" && ITEMS[id].my.length === 1;
   function frage(s, id, hoerbar) {
     const x = ITEMS[id], arten = ["my", "de"];
@@ -193,7 +215,7 @@ const LOGIK = (function (KURS, DIALOGE) {
     return { pkt, quote, falsch, bestanden, uebersprungen };
   }
 
-  return { ITEMS, LEKTIONEN, LEK, DIALOG, KURS, DIALOGE, satz, tag, leer, pruefen, mischen, serie, punkte, werten, gelernt, faellig, schwach, offen, naechste, dialogOffen, themaFertig,
-    mische, auswahl, mc, bau, frage, lektionBauen, uebungBauen, abschliessen, schreibbar, stelleUhr: f => { uhr = f; } };
-})(...(typeof module !== "undefined" ? [require("./data.js").KURS, require("./data.js").DIALOGE] : [KURS, DIALOGE]));
+  return { lesen, silben, ITEMS, LEKTIONEN, LEK, DIALOG, KURS, DIALOGE, satz, tag, leer, pruefen, mischen, serie, punkte, werten, gelernt, faellig, schwach, offen, naechste, dialogOffen, themaFertig,
+    mische, auswahl, mc, bau, frage, lektionBauen, uebungBauen, abschliessen, schreibbar, SPUR, wortOffen, naechsteIn, NAMEN, LAUT, TAFEL, stelleUhr: f => { uhr = f; } };
+})(...(typeof module !== "undefined" ? (d => [d.KURS, d.DIALOGE, d.LESEN, d.TAFEL])(require("./data.js")) : [KURS, DIALOGE, LESEN, TAFEL]));
 if (typeof module !== "undefined") module.exports = LOGIK;

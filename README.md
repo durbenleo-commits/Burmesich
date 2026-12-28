@@ -12,6 +12,7 @@ Kurze Lektionen mit Übungen, Wiederholung, Dialogen und Helfer: https://durbenl
 |---|---|
 | `data.js` | Kursinhalt und Dialoge. Korrekturen am Burmesischen gehören hierher |
 | `audio.js` | Liste der Aufnahmen mit Sprecher und Lizenz |
+| `stimme.js` | Vorab erzeugte Computerstimme (VoxCPM2, Apache 2.0). Neue Wörter brauchen hier eine Sprachdatei |
 | `logik.js` | Wiederholung, Serie, Freischaltung, Aufgaben (ohne Oberfläche) |
 | `helfer.js` | Pyit: Ratschläge und Auftrag für Claude |
 | `ton.js`, `abgleich.js`, `app.js` | Ton, Abgleich in Claude, Oberfläche |

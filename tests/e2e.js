@@ -58,10 +58,28 @@ const schritt = async (name, f) => { try { await f(); ok++; console.log("ok   " 
     assert.match(await p.locator(".kopf .btn").innerText(), /Fortsetzen/); await p.click(".kopf .btn");
     assert.equal(await p.evaluate(() => S.cur.i), i); await loesen(p); await heim(p);
   });
+  await schritt("Zurückblättern zählt nichts doppelt", async () => {
+    await start(p, "k"); await p.waitForSelector(".lek"); assert.ok(await p.locator("[data-vorige]").isDisabled());
+    for (let i = 0; i < 3; i++) await p.click("[data-weiter]"); const vor = await p.evaluate(() => JSON.stringify(S.cur));
+    await p.click("[data-vorige]"); await p.click("[data-vorige]"); await bild(p, "zurueck"); assert.equal(await p.locator("[data-opt]").count(), 0);
+    await p.click("[data-vor]"); await p.click("[data-vor]"); assert.equal(await p.evaluate(() => JSON.stringify(S.cur)), vor);
+    // auch nach einer Antwort, solange die Rückmeldung steht
+    await p.locator("[data-opt]").first().click(); const nach = await p.evaluate(() => JSON.stringify(S.cur)); await p.click("[data-vorige]"); await p.click("[data-vor]"); assert.equal(await p.evaluate(() => JSON.stringify(S.cur)), nach); assert.ok(!(await p.$(".fuss.ok,.fuss.no")));
+    // und nach der allerletzten Aufgabe
+    await p.evaluate(() => { S.cur = { id: "ueben", q: [{ t: "neu", id: "k:က" }, LOGIK.mc(S, "k:ခ", "my", "de")], i: 0, falsch: [] }; L = {}; aufgabe(); });
+    await p.click("[data-weiter]"); await p.locator("[data-opt]").evaluateAll(e => e.find(x => x.dataset.opt === "k:ခ").click()); await p.click("[data-vorige]"); await p.click("[data-vor]"); await p.waitForSelector("[data-heim]"); await heim(p);
+  });
+  await schritt("Umschrift steht bei Wörtern, nicht bei Zeichenfragen", async () => {
+    const zaehl = id => p.evaluate(id => { S.cur = { id: "ueben", q: [{ t: "paare", ids: LEK[id].ids }], i: 0, falsch: [] }; L = {}; aufgabe(); return document.querySelectorAll("[data-paar=my] .tr").length; }, id);
+    assert.equal(await zaehl("hallo"), 4); await bild(p, "paare-umschrift"); assert.equal(await zaehl("k"), 0);
+    // Umbruch nur zwischen Silben
+    assert.ok(await p.evaluate(() => { document.querySelector("#app").innerHTML = `<div style="width:120px;font-size:24px">${my("ကျေးဇူးတင်ပါတယ်")}</div>`; return [...document.querySelectorAll(".my>span")].every(s => s.getClientRects().length === 1); }));
+    await p.evaluate(() => { S.cur = null; L = null; gehe("lernen"); });
+  });
   await schritt("Immer falsch: Lektion endet trotzdem", async () => { await start(p, "k"); await loesen(p, 999); await heim(p); });
   await schritt("Alle Lektionen und Tests", async () => {
-    const ids = await p.evaluate(() => LEKTIONEN.map(l => l.id));
-    for (const id of ids.slice(2)) { await start(p, id); await loesen(p); await heim(p); }
+    const ids = await p.evaluate(() => LEKTIONEN.filter(l => !(l.id in S.fertig)).map(l => l.id));
+    for (const id of ids) { await start(p, id); await loesen(p); await heim(p); }
     assert.deepEqual(await p.evaluate(() => [LEKTIONEN.every(l => l.id in S.fertig), LOGIK.gelernt(S).length === Object.keys(ITEMS).length]), [true, true]);
     await bild(p, "alles-fertig");
   });
@@ -80,7 +98,13 @@ const schritt = async (name, f) => { try { await f(); ok++; console.log("ok   " 
   await schritt("Alle Übungsarten und Seiten", async () => {
     await p.evaluate(() => { for (const k in S.srs) S.srs[k].f = tag(); S.srs["k:က"].x = 3; sichern(); });
     for (const a of ["faellig", "schwach", "saetze", "schrift", "schreiben", "hoeren", "frei"]) { await start(p, "ueben:" + a); await loesen(p); await heim(p); }
-    for (const h of ["ueben", "woerter", "regeln", "pyit", "ich"]) { await p.evaluate(h => gehe(h), h); await p.waitForTimeout(60); await bild(p, h); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h); }
+    for (const h of ["ueben", "woerter", "regeln", "pyit", "ich", "alphabet", "reinhoeren"]) { await p.evaluate(h => gehe(h), h); await p.waitForTimeout(60); await bild(p, h); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h); }
+  });
+  await schritt("Spuren, Alphabet-Tafel und Reinhören", async () => {
+    await p.evaluate(() => gehe("lernen")); await p.click("[data-spur=wort]"); assert.match(await p.innerText(".pfad"), /Hallo und Danke/); await bild(p, "spur-wort");
+    await p.click("[data-spur=abc]"); assert.match(await p.innerText(".pfad"), /Leicht zu verwechseln/); await bild(p, "spur-abc");
+    await p.click(".tafelknopf"); await p.waitForSelector("[data-buchstabe]"); assert.equal(await p.locator("[data-buchstabe]").count(), 33); await p.click("[data-buchstabe=ဆ]"); assert.match(await p.innerText("#buchstabe"), /hsa\. leyn/); await bild(p, "alphabet-tipp");
+    await p.evaluate(() => gehe("reinhoeren")); await p.locator("[data-urteil=falsch]").first().click(); await p.click("[data-urteilkopie]"); assert.match(await p.inputValue(".kopie"), /Geprüft: 1, richtig: 0\nFalsch:\n[က-႟]/);
   });
   await schritt("Suche ohne Tonzeichen und Umlaute", async () => {
     await p.evaluate(() => gehe("woerter"));
@@ -128,7 +152,8 @@ const schritt = async (name, f) => { try { await f(); ok++; console.log("ok   " 
   if (TEIL !== "a") {
   await schritt("Ohne Ton und ohne Netz zu den Aufnahmen", async () => {
     const q = await neu({ ohneTon: true }); await start(q, "k"); await loesen(q); await heim(q);
-    await q.evaluate(() => { TON.sprich("စ"); }); await q.waitForTimeout(200); assert.equal(await q.evaluate(() => TON.hoerbar("စ")), false); await q.context().close();
+    const quelle = await q.evaluate(async () => { const P = Audio.prototype || HTMLAudioElement.prototype, alt = P.play; const w = new Promise(r => { P.play = function () { r(this.src.slice(0, 5)); return alt.call(this); }; }); TON.sprich("စ"); return w; });
+    assert.equal(quelle, "blob:"); assert.ok(await q.evaluate(() => TON.hoerbar("စ") && TON.hoerbar("နာမည် ဘယ်လို ခေါ်လဲ"))); await q.context().close();
   });
   await schritt("Hören abschalten mitten in der Lektion", async () => {
     const q = await neu(); await q.evaluate(() => { S.cur = { id: "ueben", q: [LOGIK.mc(S, "k:က", "au", "my"), LOGIK.mc(S, "k:ခ", "au", "my")], i: 0, falsch: [] }; L = {}; gehe("lektion"); });
@@ -167,7 +192,7 @@ const schritt = async (name, f) => { try { await f(); ok++; console.log("ok   " 
     const q = await neu({ viewport: { width: 1280, height: 860 }, colorScheme: "dark", isMobile: false, hasTouch: false, deviceScaleFactor: 1 }); await bild(q, "desk-dunkel");
     await q.click(".kopf .btn"); for (let i = 0; i < 3; i++) { await q.waitForTimeout(30); await q.keyboard.press("Enter"); } assert.equal(await q.evaluate(() => L.x.t), "mc");
     await q.keyboard.press("1"); assert.ok(await q.$(".fuss.ok,.fuss.no")); await bild(q, "desk-lektion"); await q.keyboard.press("Enter"); await q.keyboard.press("Escape"); await q.waitForSelector(".kopf"); await q.context().close();
-    const r = await neu({ viewport: { width: 320, height: 568 } }); for (const h of ["lernen", "ueben", "pyit", "ich", "regeln"]) { await r.evaluate(h => gehe(h), h); assert.ok(await r.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h); } await r.context().close();
+    const r = await neu({ viewport: { width: 320, height: 568 } }); for (const h of ["lernen", "ueben", "pyit", "ich", "regeln", "alphabet", "reinhoeren"]) { await r.evaluate(h => gehe(h), h); assert.ok(await r.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h); } await r.context().close();
   });
   }
   await schritt("Keine Fehler in der Konsole", async () => assert.deepEqual(fehler, []));
