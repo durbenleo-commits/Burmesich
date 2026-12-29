@@ -1,5 +1,13 @@
 # Änderungen an der Lern-App
 
+## 1.4 (Dezember 2026)
+
+- 90 unsichere Punkte wurden von Hand geprüft, 82 waren richtig. Die 8 falschen Aufnahmen sind neu eingesprochen: ဆ, ဗ, သာ, ဘား, ဗျ, အိ, အီ, ဈေး
+- Behoben: Die Computerstimme hängte manchmal nach einer Pause einen fremden Laut an, zum Beispiel bei „fünfhundert“ und „hier“. Alle Dateien wurden darauf untersucht, zwei weitere waren betroffen
+- Sieben ungeprüfte Silben mit ähnlichem Muster (doppelter oder angehängter Laut) sind ebenfalls neu eingesprochen
+- Lange Pausen mitten in drei Sätzen gekürzt
+- Neue Aufnahmen kommen erst als Hörfrage vor, wenn sie jemand angehört hat. Die bestätigten werden jetzt abgefragt
+
 ## 1.3 (Dezember 2026)
 
 - Vollständiges Alphabet als eigene Spur: alle 33 Buchstaben, Vokal- und Zusatzzeichen, Endungen, eigene Vokalzeichen, Kurzzeichen, gestapelte Buchstaben und die Buchstabennamen zum Buchstabieren
