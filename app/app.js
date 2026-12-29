@@ -127,7 +127,7 @@ function reinhoeren() {
   <p>Für jemanden mit Burmesisch als Muttersprache: Bitte anhören und sagen, ob Aussprache, Schrift und Bedeutung stimmen.</p>
   <p class="burm" lang="my">နားထောင်ပြီး အသံထွက် မှန်မမှန် ပြောပေးပါ။</p>
   <div class="reihe"><button class="btn" data-urteilkopie>Ergebnis kopieren</button></div><p role="status" id="meldung"></p>
-  ${erst.length ? `<section><h2>Zuerst bitte diese</h2><p>Hier war sich die automatische Prüfung unsicher.</p>${liste(erst)}</section>` : ""}
+  ${erst.length ? `<section><h2>Zuerst bitte diese</h2><p>Diese Aufnahmen sind neu und noch ungeprüft.</p>${liste(erst)}</section>` : ""}
   <details ${erst.length ? "" : "open"}><summary>Alle ${erst.length ? "übrigen " : ""}${rest.length} Einträge</summary>${liste(rest)}</details></div>`;
 }
 function urteilKopieren() {
@@ -371,7 +371,7 @@ function aufgabe() {
   if (x.t === "tipp") {
     h = `<div class="frage tipp">${puppe("wackel")}</div><h2 tabindex="-1">Kurz erklärt</h2><p class="notiz">${text(LEK[x.id].tipp)}</p>`; unten = weiter;
   } else if (x.t === "neu") {
-    const ton = tonBtn(it.my) + (TON.hoerbar(it.my) && TON.computer(it.my) ? `<small class="tr">Computerstimme${TON.unsicher(it.my) ? ", hier unsicher" : ""}</small>` : "");
+    const ton = tonBtn(it.my) + (TON.hoerbar(it.my) && TON.computer(it.my) ? `<small class="tr">Computerstimme${TON.unsicher(it.my) ? ", neu und ungeprüft" : ""}</small>` : "");
     h = `<h2 tabindex="-1">${it.z ? "Neues Zeichen" : it.teile.length > 1 ? "Neuer Satz" : "Neues Wort"}</h2><div class="frage">${my(it.my, "gross " + (it.z ? "kurz" : ""))}<span class="tr">${it.tr}</span>${it.de !== it.tr ? `<span class="de">${it.de}</span>` : ""}</div>
       <div class="reihe mitte">${ton}<button class="btn zwei" data-aufnahme>Selbst einsprechen</button></div><div class="mikro" role="status"></div>${it.notiz ? `<p class="notiz">${text(it.notiz)}</p>` : ""}${it.gruppe === "zeichen" && it.my.length === 1 && LOGIK.LAUT[it.my] ? `<p class="notiz">${nameVon(it.my)}</p>` : ""}`;
     unten = weiter; TON.sprich(it.my);
