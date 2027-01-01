@@ -10,7 +10,7 @@ const LOGIK = (function (KURS, DIALOGE, LESEN, TAFEL) {
     for (const l of e.lektionen) {
       const z = (l.typ || e.typ) === "z";
       // Falsche Antworten kommen aus derselben Gruppe, damit sie plausibel sind.
-      const gruppe = l.id === "ton" ? "ton" : e.id === "laute" ? "laut" : l.id.startsWith("ziffern") ? "ziffern" : z ? "zeichen" : "wort";
+      const gruppe = l.id === "ton" ? "ton" : e.id === "laute" ? "laut" : l.id.startsWith("ziffern") ? "ziffern" : z ? "zeichen" : e.spur === "abc" ? "name" : "wort";
       const ids = l.w.map(([roh, de, notiz]) => {
         const s = satz(roh), id = l.id + ":" + s.my;
         ITEMS[id] = { id, z, gruppe, de, notiz, ...s, lek: l.id };
@@ -22,6 +22,8 @@ const LOGIK = (function (KURS, DIALOGE, LESEN, TAFEL) {
   }
   const LEK = Object.assign(Object.create(null), Object.fromEntries(LEKTIONEN.map(l => [l.id, l])));
   const DIALOG = Object.assign(Object.create(null), Object.fromEntries(DIALOGE.map(d => [d.id, d])));
+
+  const spurVon = id => LEK[ITEMS[id].lek].einheit.spur;
 
   /* Umschrift zu einem burmesischen Wort aus einer Erklärung, "" wenn es keine gibt (etwa bei losen Vokalzeichen) */
   const UMSCHRIFT = Object.assign(Object.create(null), Object.fromEntries(Object.values(ITEMS).flatMap(i => [...i.teile, [i.my, i.tr]])), LESEN);
@@ -57,7 +59,8 @@ const LOGIK = (function (KURS, DIALOGE, LESEN, TAFEL) {
     for (const k of ["ton", "klang", "frei"]) if (typeof e[k] === "boolean") s.set[k] = e[k];
     if (Array.isArray(d.chat)) s.chat = d.chat.filter(m => m && ["ich", "pyit"].includes(m.w) && typeof m.t === "string").slice(-20).map(m => ({ w: m.w, t: m.t.slice(0, 4000) }));
     const c = d.cur;
-    if (c && Array.isArray(c.q) && c.q.length && Number.isInteger(c.i) && c.i >= 0 && c.i < c.q.length && (LEK[c.id] || c.id === "ueben") && c.q.every(frageOk))
+    if (c && Array.isArray(c.q) && c.q.length && Number.isInteger(c.i) && c.i >= 0 && c.i < c.q.length && (LEK[c.id] || c.id === "ueben") && c.q.every(frageOk)
+      && (!LEK[c.id] || c.q.every(x => (x.ids || [x.id]).every(i => !ITEMS[i] || spurVon(i) === LEK[c.id].einheit.spur)))) // angefangene Lektionen aus 1.4 mischten noch
       s.cur = { id: c.id, q: c.q, i: c.i, falsch: Array.isArray(c.falsch) ? c.falsch.filter(i => ITEMS[i]) : [] };
     return s;
   }
@@ -141,7 +144,7 @@ const LOGIK = (function (KURS, DIALOGE, LESEN, TAFEL) {
   const mc = (s, id, q, a) => ({ t: "mc", id, q, a, o: auswahl(s, id) });
   function bau(s, id) {
     const x = ITEMS[id], da = new Set(x.teile.map(t => t[0]));
-    const fremd = mische(Object.values(ITEMS).filter(i => !i.z && i.teile.length > 1 && (s.srs[i.id] || LEK[i.lek].einheit === LEK[x.lek].einheit)).flatMap(i => i.teile))
+    const fremd = mische(Object.values(ITEMS).filter(i => i.gruppe === x.gruppe && i.teile.length > 1 && (s.srs[i.id] || LEK[i.lek].einheit === LEK[x.lek].einheit)).flatMap(i => i.teile))
       .filter(t => !da.has(t[0]) && da.add(t[0])).slice(0, x.teile.length > 3 ? 1 : 2);
     return { t: "bau", id, teile: mische([...x.teile, ...fremd]) };
   }
@@ -170,7 +173,8 @@ const LOGIK = (function (KURS, DIALOGE, LESEN, TAFEL) {
       mische(zwei).forEach(id => q.push(mc(s, id, "my", "de")));
     }
     q.push(...paare(ids));
-    const alt = mische(faellig(s).filter(i => !ids.includes(i))).slice(0, 2);
+    // Nur aus derselben Spur: Buchstaben gehören ins Alphabet, nicht in die Wörter-Lektionen.
+    const alt = mische(faellig(s).filter(i => !ids.includes(i) && spurVon(i) === l.einheit.spur)).slice(0, 2);
     q.push(...mische([
       ...ids.map(id => mc(s, id, "de", "my")),
       ...ids.filter(id => ITEMS[id].teile.length > 1).map(id => bau(s, id)),
@@ -216,6 +220,6 @@ const LOGIK = (function (KURS, DIALOGE, LESEN, TAFEL) {
   }
 
   return { lesen, silben, ITEMS, LEKTIONEN, LEK, DIALOG, KURS, DIALOGE, satz, tag, leer, pruefen, mischen, serie, punkte, werten, gelernt, faellig, schwach, offen, naechste, dialogOffen, themaFertig,
-    mische, auswahl, mc, bau, frage, lektionBauen, uebungBauen, abschliessen, schreibbar, SPUR, wortOffen, naechsteIn, NAMEN, LAUT, TAFEL, stelleUhr: f => { uhr = f; } };
+    mische, auswahl, mc, bau, frage, lektionBauen, uebungBauen, abschliessen, schreibbar, SPUR, spurVon, wortOffen, naechsteIn, NAMEN, LAUT, TAFEL, stelleUhr: f => { uhr = f; } };
 })(...(typeof module !== "undefined" ? (d => [d.KURS, d.DIALOGE, d.LESEN, d.TAFEL])(require("./data.js")) : [KURS, DIALOGE, LESEN, TAFEL]));
 if (typeof module !== "undefined") module.exports = LOGIK;
