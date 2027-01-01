@@ -1,5 +1,10 @@
 # Änderungen an der Lern-App
 
+## 1.5 (Januar 2027)
+
+- „Wörter und Sätze“ fragt keine einzelnen Buchstaben und Buchstabennamen mehr ab, und das Alphabet keine Wörter aus der anderen Spur. Das betrifft die eingestreuten Wiederholungen und die falschen Antworten
+- Fälliges aus beiden Spuren bleibt unter „Üben“
+
 ## 1.4 (Dezember 2026)
 
 - 90 unsichere Punkte wurden von Hand geprüft, 82 waren richtig. Die 8 falschen Aufnahmen sind neu eingesprochen: ဆ, ဗ, သာ, ဘား, ဗျ, အိ, အီ, ဈေး

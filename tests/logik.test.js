@@ -151,3 +151,22 @@ test("Offline-Liste enthält jede Datei, die die Seite lädt", () => {
   for (const f of liste) assert.ok(fs.existsSync(path.join(APP, f)), f);
   for (const m of [...html.matchAll(/(?:src|href)="([^"#:]+)"/g), ...css.matchAll(/url\(([^)]+)\)/g)]) assert.ok(liste.includes(m[1]), m[1]);
 });
+
+test("Lektionen mischen Alphabet und Wörter nicht", () => {
+  const s = L.leer();
+  for (const i of Object.keys(L.ITEMS)) s.srs[i] = { b: 1, f: L.tag(-1), x: 1, t: 1 }; // alles fällig
+  for (const l of L.LEKTIONEN) for (let n = 0; n < 8; n++)
+    for (const x of L.lektionBauen(s, l, () => true)) {
+      for (const i of [...(x.ids || [x.id]), ...(x.o || [])]) if (L.ITEMS[i]) assert.equal(L.spurVon(i), l.einheit.spur, `${l.id}: ${i}`);
+      if (x.t === "bau" && l.einheit.spur === "wort") for (const t of x.teile)
+        assert.ok(Object.values(L.ITEMS).some(i => L.spurVon(i.id) === "wort" && i.teile.some(y => y[0] === t[0])), `${l.id}: ${t[0]}`);
+    }
+});
+
+test("Angefangene Wörter-Lektion mit Buchstaben wird verworfen, der Lernstand bleibt", () => {
+  const s = L.leer(), b = L.SPUR.abc[0].ids[0], l = L.SPUR.wort[0];
+  s.fertig[l.id] = 67;
+  s.cur = { id: l.id, q: [{ t: "neu", id: l.ids[0] }, { t: "neu", id: b }], i: 0, falsch: [] };
+  const p = L.pruefen(JSON.parse(JSON.stringify(s)));
+  assert.equal(p.cur, null); assert.equal(p.fertig[l.id], 67);
+});
